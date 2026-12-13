@@ -45,6 +45,8 @@ def clip_job(tag):
     j["clips"] = [{"id": "clip1", "status": "done", "file": "clip1.mp4", "title": f"{tag} clip"}]
     j["status"] = "done"
     jobs.save(j)
+    (jobs.job_dir(j["id"]) / "clips").mkdir(parents=True, exist_ok=True)
+    (jobs.job_dir(j["id"]) / "clips" / "clip1.mp4").write_bytes(b"test " + tag.encode())
     return j, j["clips"][0]
 
 
@@ -79,17 +81,17 @@ with ctx.as_user(a.id):
     # ---- rule 4: explicit approval
     check("bound but unapproved content is refused", code_of(publishing.check, p) == "unapproved")
     check("approval for another channel is refused",
-          code_of(channels.approve_content, "clip", key(j, c), "gaming", a.id) == "value-error")
-    item = channels.approve_content("clip", key(j, c), "gta6", by=a.id)
+          code_of(publishing.approve_content, "clip", key(j, c), "gaming", a.id) == "value-error")
+    item = publishing.approve_content("clip", key(j, c), "gta6", by=a.id)
     check("an approved clip passes", item.get("approved_at") and publishing.check(p)["name"] == "GTA 6")
     channels.revoke_approval("clip", key(j, c), "gta6")
     check("revoking approval closes the gate again", code_of(publishing.check, p) == "unapproved")
-    channels.approve_content("clip", key(j, c), "gta6", by=a.id)
+    publishing.approve_content("clip", key(j, c), "gta6", by=a.id)
 
     # ---- rule 3: a wrong-channel account (bound somewhere else) is not accepted
     j2, c2 = clip_job("second")
     channels.assign_content("clip", key(j2, c2), "gta6")
-    channels.approve_content("clip", key(j2, c2), "gta6", by=a.id)
+    publishing.approve_content("clip", key(j2, c2), "gta6", by=a.id)
     channels.update("gaming", {"publishing": {"enabled": True}})
     channels.bind_account("gaming", "acc_gaming")
     wrong = post_for(j2, c2, "acc_gaming")
@@ -147,7 +149,7 @@ with ctx.as_user(a.id):
     check("an unapproved retry is refused", failed["status"] == "failed" and "approved" in retried)
     check("...and the refusal is audited", len(publishing.read_audit(a.id)) == before + 1
           and publishing.read_audit(a.id)[-1]["where"] == "retry")
-    channels.approve_content("clip", key(j, c), "gta6", by=a.id)
+    publishing.approve_content("clip", key(j, c), "gta6", by=a.id)
     posting.retry(failed["id"])
     check("a fixed retry is allowed", failed["status"] == "scheduled" and failed["due_at"] <= time.time() + 1)
 
@@ -157,7 +159,7 @@ with ctx.as_user(a.id):
     publishing.check = lambda p, account=None: (calls.append(p["id"]), real_check(p, account))[1]
     j4, c4 = clip_job("fourth")
     channels.assign_content("clip", key(j4, c4), "gta6")
-    channels.approve_content("clip", key(j4, c4), "gta6", by=a.id)
+    publishing.approve_content("clip", key(j4, c4), "gta6", by=a.id)
     made = posting.enqueue(j4, c4, ["acc_gta"], now=True)
     check("manual/auto-post posts are queued", len(made) == 1)
     posting._dispatch(made[0])                    # manual / planner / auto-post / live
@@ -218,7 +220,7 @@ with ctx.as_user(b.id):
     channels.assign_content("clip", key(jb, cb), "gaming")
     channels.update("gaming", {"publishing": {"enabled": True}})
     channels.bind_account("gaming", "acc_b")
-    channels.approve_content("clip", key(jb, cb), "gaming", by=b.id)
+    publishing.approve_content("clip", key(jb, cb), "gaming", by=b.id)
     check("B's valid post passes with B's own files", publishing.check({**pb, "account": "acc_b"})["id"] == "gaming")
 
 posting.threading.Thread = real_thread

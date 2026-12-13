@@ -166,8 +166,9 @@ def _pacific_midnight() -> float:
 
 def _deny(p, denied, where):
     """A post was refused by the publishing gate: record it, tell its owner, and stop trying it."""
-    publishing.record_rejection(p, denied, where)
-    p.update(status="failed", error=denied.message, denied=denied.code, denied_at=time.time())
+    recorded = publishing.record_rejection(p, denied, where)
+    p.update(status="failed", error=denied.message, denied=denied.code, denied_at=time.time(),
+             audit_recorded=bool(recorded))
     _save()
     _mirror(p)
 
@@ -193,7 +194,16 @@ def _dispatch(p) -> bool:
         if p["status"] != "scheduled":
             return False
         p["status"] = "posting"
-    publishing.record_allowed(p, channel, "queue")
+    if not publishing.record_allowed(p, channel, "queue"):
+        # Audit storage is part of the permission, not an optional log: if it cannot be written, do not send.
+        denied = publishing.Denied("audit_unavailable")
+        p.update(status="failed", error=denied.message, denied=denied.code, denied_at=time.time(),
+                 audit_recorded=False)
+        _save()
+        _mirror(p)
+        publishing.record_rejection(p, denied, "queue", write_audit=False)
+        return False
+    p["audit_recorded"] = True
     threading.Thread(target=_go, args=(p,), daemon=True).start()
     return True
 

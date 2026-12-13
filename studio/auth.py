@@ -181,6 +181,13 @@ def user_ids() -> list:
         return [r[0] for r in c.execute(sa.select(db.users.c.id).where(db.users.c.disabled == sa.false()))]
 
 
+def admin_ids() -> list:
+    """Active administrators, for system notices that must reach someone who can act."""
+    with db.engine.connect() as c:
+        return [r[0] for r in c.execute(sa.select(db.users.c.id).where(
+            db.users.c.is_admin == sa.true(), db.users.c.disabled == sa.false()))]
+
+
 def _create(email: str, name: str, password_hash=None, google_sub=None):
     email = email.strip().lower()
     if not EMAIL_RE.match(email):

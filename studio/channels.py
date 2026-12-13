@@ -426,6 +426,7 @@ def update(cid: str, data: dict) -> dict:
         rec["updated"] = time.time()
         _load()[cid] = rec
         _write_all(_load())
+        invalidate_channel(cid, "channel_settings_changed")
     ctx.bump()
     return get(cid)
 
@@ -453,6 +454,7 @@ def bind_account(cid: str, account_id: str) -> dict:
         rec["updated"] = time.time()
         _load()[cid] = rec
         _write_all(_load())
+        invalidate_channel(cid, "account_binding_changed")
     ctx.bump()
     return get(cid)
 
@@ -468,6 +470,7 @@ def unbind_account(cid: str, account_id: str) -> dict:
         rec["updated"] = time.time()
         _load()[cid] = rec
         _write_all(_load())
+        invalidate_channel(cid, "account_binding_changed")
     ctx.bump()
     return get(cid)
 
@@ -504,13 +507,18 @@ def assign_content(kind: str, content_id: str, channel_id: str) -> dict:
             other = CHANNELS.get(old["channel"], {}).get("name", old["channel"])
             raise ValueError(f"That content already belongs to {other}. Unassign it first.")
         item = {"kind": key.split(":", 1)[0], "id": key.split(":", 1)[1], "channel": channel_id,
-                "assigned_at": time.time(), "approved_at": None, "approved_by": "", "revoked_at": None}
+                "assigned_at": time.time(), "approved_at": None, "approved_by": "", "revoked_at": None,
+                "approvals": [], "stale_at": None, "stale_reason": ""}
         if old and old.get("channel") == channel_id:
-            # assigning again keeps an approval that is already there; it never creates one
+            # assigning again keeps an approval that is already there; it never creates one. The publishing
+            # gate still compares its fingerprint, so changed content or bindings are refused as stale.
             item["approved_at"] = old.get("approved_at")
             item["approved_by"] = old.get("approved_by") or ""
             item["assigned_at"] = old.get("assigned_at") or item["assigned_at"]
             item["revoked_at"] = old.get("revoked_at")
+            item["approvals"] = copy.deepcopy(old.get("approvals") or [])
+            item["stale_at"] = old.get("stale_at")
+            item["stale_reason"] = old.get("stale_reason") or ""
         data[key] = item
         _write("channel-content.json", data)
     ctx.bump()
@@ -527,9 +535,16 @@ def assignment(kind: str, content_id: str):
     return dict(item) if item else None
 
 
-def approve_content(kind: str, content_id: str, channel_id: str, by: str = "") -> dict:
-    """A person said this exact content may go to this exact channel. Nothing approves itself."""
+def approve_content(kind: str, content_id: str, channel_id: str, by: str = "",
+                    approvals: list = None) -> dict:
+    """A person said this exact content may go to this exact channel. Nothing approves itself.
+
+    `approvals` carries the server-computed fingerprints. An approval without at least one fingerprint is
+    refused, so no caller can add an approval that is not tied to exact content and destination."""
     key = _content_key(kind, content_id)
+    clean = [copy.deepcopy(a) for a in (approvals or []) if isinstance(a, dict) and a.get("fingerprint")]
+    if not clean:
+        raise ValueError("Approval must include an exact content fingerprint.")
     with _lock:
         data = _assignments()
         item = data.get(key)
@@ -538,6 +553,9 @@ def approve_content(kind: str, content_id: str, channel_id: str, by: str = "") -
         item["approved_at"] = time.time()
         item["approved_by"] = _text(by, 80)
         item["revoked_at"] = None
+        item["approvals"] = clean
+        item["stale_at"] = None
+        item["stale_reason"] = ""
         data[key] = item
         _write("channel-content.json", data)
     ctx.bump()
@@ -556,10 +574,67 @@ def revoke_approval(kind: str, content_id: str, channel_id: str = "") -> dict:
         item["approved_at"] = None
         item["approved_by"] = ""
         item["revoked_at"] = time.time()
+        item["approvals"] = []
+        item["stale_at"] = None
+        item["stale_reason"] = ""
         data[key] = item
         _write("channel-content.json", data)
     ctx.bump()
     return dict(item)
+
+
+def invalidate_content(kind: str, content_id: str, reason: str = "") -> bool:
+    """A field that was approved changed. Keep the record, but require a new explicit approval.
+
+    This is belt and braces with the fingerprint: even if an approval is left in place, the gate compares the
+    exact fingerprint and refuses it as `approval_stale`."""
+    try:
+        key = _content_key(kind, content_id)
+    except ValueError:
+        return False
+    with _lock:
+        data = _assignments()
+        item = data.get(key)
+        if not item:
+            return False
+        had = bool(item.get("approved_at") or item.get("approvals"))
+        item["approved_at"] = None
+        item["approved_by"] = ""
+        item["approvals"] = []
+        if had:
+            item["stale_at"] = time.time()
+            item["stale_reason"] = _text(reason, 80)
+        data[key] = item
+        _write("channel-content.json", data)
+    if had:
+        ctx.bump()
+    return had
+
+
+def invalidate_channel(channel_id: str, reason: str = "") -> int:
+    """Bindings or settings changed: every approval in this channel needs a fresh decision."""
+    if channel_id not in ORDER:
+        return 0
+    changed = 0
+    with _lock:
+        data = _assignments()
+        for key, item in list(data.items()):
+            if item.get("channel") != channel_id:
+                continue
+            if not (item.get("approved_at") or item.get("approvals")):
+                continue
+            item["approved_at"] = None
+            item["approved_by"] = ""
+            item["approvals"] = []
+            item["stale_at"] = time.time()
+            item["stale_reason"] = _text(reason, 80)
+            data[key] = item
+            changed += 1
+        if changed:
+            _write("channel-content.json", data)
+    if changed:
+        ctx.bump()
+    return changed
 
 
 def unassign_content(kind: str, content_id: str, channel_id: str = "") -> bool:

@@ -12,7 +12,7 @@ import traceback
 import uuid
 from pathlib import Path
 
-from . import ai, brain, config, creators, ctx, facecam, fetch_model, games, hashtags, load, media, quality, render, roman, safe, templates, transcribe, usage
+from . import ai, brain, channels, config, creators, ctx, facecam, fetch_model, games, hashtags, load, media, quality, render, roman, safe, templates, transcribe, usage
 
 class _FairQueue:
     """Whose video is next. Each person has their own line and the lines take turns, so someone who adds ten
@@ -452,6 +452,17 @@ def _tags(v) -> list:
     return out[:30]
 
 
+def _invalidate_clip(jid, cid, reason: str) -> None:
+    """Content changed after an approval: make a fresh decision necessary.
+
+    The publishing gate independently recomputes a fingerprint, so this is not the only protection; it makes
+    the change visible straight away (approval_stale) and keeps the audit trail honest."""
+    try:
+        channels.invalidate_content("clip", f"{jid}/{cid}", reason)
+    except (OSError, ValueError, RuntimeError) as e:  # noqa: BLE001 - the change itself must still be saved
+        print(f"  could not mark the approval stale: {e}", flush=True)
+
+
 def update_text(jid, cid, changes: dict):
     """The post text only (title, description, hashtags): saved straight away, the video is not made again."""
     job = _jobs[jid]
@@ -480,6 +491,8 @@ def update_text(jid, cid, changes: dict):
         else:
             clip.pop("draft", None)
     save(job)
+    if any(k in changes for k in ("title", "description", "hashtags", "draft")):
+        _invalidate_clip(jid, cid, "post_text_changed")
     f = Path(job["dir"]) / "clips" / f"{cid}.json"
     if f.parent.is_dir():
         f.write_text(json.dumps({k: clip.get(k) for k in ("title", "description", "hashtags", "hook", "start", "end", "score")}, indent=1), encoding="utf-8")
@@ -577,6 +590,7 @@ def request_render(jid, cid, changes: dict):
     clip.update(new, status="queued")
     clip.pop("draft", None)
     save(job)
+    _invalidate_clip(jid, cid, "clip_rerendered")
     _q.put(("clip", jid, cid))
 
 
@@ -605,6 +619,8 @@ def save_post_text(job, clip, changes: dict):
     with _lock:
         clip.update(text)
     save(job)
+    if text:
+        _invalidate_clip(job["id"], clip["id"], "post_text_changed")
     side = Path(job["dir"]) / "clips" / f"{clip['id']}.json"   # the copy that sits next to the video file
     try:
         if side.is_file():

@@ -210,6 +210,7 @@ def plan(start=None, days=7, creator_ids=None, account_ids=None, per_day=1):
             try:
                 publishing.check_content(x["job"], x["clip"], aid)
             except publishing.Denied as e:
+                publishing.record_request_rejection(x["job"], x["clip"], e, "planner", account_id=aid)
                 skipped.append(f"{x['clip'].get('title') or x['clip'].get('hook') or 'A clip'}: {e.message}")
                 continue
             usable.append(aid)

@@ -1645,11 +1645,14 @@ def unassign_channel_content(cid: str, body: dict = Body(...)):
 
 @app.post("/api/channels/{cid}/content/approve")
 def approve_channel_content(cid: str, body: dict = Body(...)):
-    """A person approves this exact content for this exact channel. Nothing is approved automatically."""
+    """A person approves this exact content for this exact channel. Nothing is approved automatically.
+
+    The fingerprints are computed on the server from the clip, the channel and its bound accounts; any
+    fingerprint in the request body is ignored, so a page cannot approve content it did not show."""
     _channel_or_404(cid)
     try:
-        return channels.approve_content(str(body.get("kind") or ""), str(body.get("id") or ""), cid,
-                                        by=ctx.uid())
+        return publishing.approve_content(str(body.get("kind") or ""), str(body.get("id") or ""), cid,
+                                          by=ctx.uid(), account_id=str(body.get("account_id") or ""))
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -2733,10 +2736,18 @@ def add_posts(body: dict = Body(...)):
     if not clip or clip.get("status") != "done":
         raise HTTPException(404, "That clip is not ready")
     ids = [str(a) for a in body.get("accounts", [])][:20]
+    # An id that is not one of this person's connected accounts is a refusal in its own right: record it,
+    # instead of dropping it silently because the gate never sees it.
+    missing = [aid for aid in ids if not accounts.get(aid)]
+    if missing:
+        denied = publishing.Denied("account_missing",
+                                   "That account was not found, or it belongs to a different account.")
+        for aid in missing:
+            publishing.record_request_rejection(job, clip, denied, "manual", account_id=aid)
+        raise HTTPException(400, denied.message)
     try:
         for aid in ids:
-            if accounts.get(aid):
-                publishing.check_content(job, clip, aid)
+            publishing.check_content(job, clip, aid)
     except publishing.Denied as e:
         publishing.record_request_rejection(job, clip, e, "manual")
         raise HTTPException(400, e.message)

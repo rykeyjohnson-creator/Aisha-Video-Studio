@@ -1,7 +1,8 @@
 # Phase 2 — server-side publishing isolation
 
-Status: implemented on top of Phase 1 (`6c8402a`). Real social-media publishing remains disabled: no
-accounts are connected in this install and no platform request is made by the tests.
+Status: implemented on top of Phase 1 (`6c8402a`), then hardened in Phase 2.1
+(`docs/PHASE2.1.md`). Real social-media publishing remains disabled: no accounts are connected in
+this install and no platform request is made by the tests.
 
 ## The one gate
 
@@ -21,7 +22,7 @@ A post may go out only when **all** of these are true, in this order:
 
 Anything else raises a `Denied` with a stable code: `emergency_pause`, `not_yours`,
 `content_missing`, `unassigned`, `channel_disabled`, `account_missing`, `account_not_bound`,
-`unapproved`.
+`unapproved`, `approval_stale`, `audit_unavailable`.
 
 Content identity is `clip:<job id>/<clip id>`, the same key used by the Phase 1 content API, so a clip
 id that repeats in another job can never be confused with it.
@@ -44,9 +45,10 @@ or the pause.
 
 ## Approval
 
-Phase 1 assignments now carry `approved_at`, `approved_by` and `revoked_at`. A new assignment starts
-unapproved; re-assigning the same content to the same channel keeps an existing approval; unassigning
-removes it.
+Phase 1 assignments carry `approved_at`, `approved_by` and `revoked_at`; Phase 2.1 adds server-made
+fingerprints. A new assignment starts unapproved; re-assigning the same content to the same channel
+keeps the record, but the gate compares the exact content and destination fingerprint and refuses a
+changed clip or binding as `approval_stale`; unassigning removes it. See `docs/PHASE2.1.md`.
 
 | Method | Route | Purpose |
 |---|---|---|
@@ -125,6 +127,8 @@ all user JSON; verified with `tar --compare` and SQLite `integrity_check`).
 - `tests/test_publishing_api.py` — over HTTP: manual route refusal and audit, approval/revocation,
   channel enable and account binding, queueing an approved clip, admin-only pause and refusal summary,
   pause blocking the route, cross-user retry, per-user audit visibility.
+- `tests/test_publishing_hardening.py` — Phase 2.1: fingerprint invalidation, complete auditing, audit
+  failure, fail-closed pause and concurrency.
 - `tests/test_yt_limits.py` stubs the gate because that test is about YouTube’s own quotas; the gate has
   its own tests above.
 
@@ -132,7 +136,8 @@ all user JSON; verified with `tar --compare` and SQLite `integrity_check`).
 
 - There is no approval or pause control in the page yet; Phase 2 exposes the server APIs, and the
   page still shows the existing schedule and channel screens.
-- Approval is per content and channel, not per account or per scheduled time.
+- Approval is per exact content and destination (channel plus bound accounts), not per scheduled time;
+  any content or binding change needs a new approval.
 - Auto-post can queue posts that will be refused later if the clip is not assigned yet (by design:
   queueing is not publishing), so the queue can contain posts that need attention.
 - Existing data has no assignments, so on this install every post is refused until a person assigns,

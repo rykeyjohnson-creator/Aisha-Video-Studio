@@ -52,6 +52,8 @@ def clip_job(tag):
         j["clips"] = [{"id": "clip1", "status": "done", "file": "clip1.mp4", "title": f"{tag} clip"}]
         j["status"] = "done"
         jobs.save(j)
+        (jobs.job_dir(j["id"]) / "clips").mkdir(parents=True, exist_ok=True)
+        (jobs.job_dir(j["id"]) / "clips" / "clip1.mp4").write_bytes(b"test " + tag.encode())
     return j, j["clips"][0]
 
 
@@ -69,13 +71,18 @@ check("the refusal is audited", any(x.get("code") == "unassigned" and x.get("whe
                                     for x in publishing.read_audit(a.id)))
 
 check("assigning a clip is accepted", A.post("/api/channels/gta6/content", json={"kind": "clip", "id": key(j, c)}, headers=H).status_code == 200)
-r = A.post("/api/channels/gta6/content/approve", json={"kind": "clip", "id": key(j, c)}, headers=H)
-check("approval is recorded", r.status_code == 200 and r.json().get("approved_at"), f"{r.status_code} {r.text[:120]}")
-check("an approval cannot be given to another channel",
-      A.post("/api/channels/gaming/content/approve", json={"kind": "clip", "id": key(j, c)}, headers=H).status_code == 400)
 check("the channel can be enabled", A.put("/api/channels/gta6", json={"publishing": {"enabled": True}}, headers=H).status_code == 200)
 r = A.post("/api/channels/gta6/accounts", json={"account_id": "acc_api"}, headers=H)
 check("the account is bound", r.status_code == 200, f"{r.status_code} {r.text[:120]}")
+r = A.post("/api/channels/gta6/content/approve",
+           json={"kind": "clip", "id": key(j, c), "fingerprint": "deadbeef",
+                 "approvals": [{"fingerprint": "deadbeef", "account": "acc_api"}]}, headers=H)
+check("approval is recorded", r.status_code == 200 and r.json().get("approved_at"), f"{r.status_code} {r.text[:120]}")
+check("the approval carries a server-made fingerprint",
+      bool((r.json().get("approvals") or [{}])[0].get("fingerprint")) and
+      (r.json().get("approvals") or [{}])[0].get("fingerprint") != "deadbeef")
+check("an approval cannot be given to another channel",
+      A.post("/api/channels/gaming/content/approve", json={"kind": "clip", "id": key(j, c)}, headers=H).status_code == 400)
 
 at = time.time() + 3600
 r = A.post("/api/posts", json={"job": j["id"], "clip": c["id"], "accounts": ["acc_api"], "at": at}, headers=H)
@@ -98,7 +105,7 @@ check("everyone can see the pause", A.get("/api/publishing/pause").json()["pause
 j2, c2 = clip_job("paused")
 with ctx.as_user(a.id):
     channels.assign_content("clip", key(j2, c2), "gta6")
-    channels.approve_content("clip", key(j2, c2), "gta6", by=a.id)
+    publishing.approve_content("clip", key(j2, c2), "gta6", by=a.id)
 r = A.post("/api/posts", json={"job": j2["id"], "clip": c2["id"], "accounts": ["acc_api"], "now": True}, headers=H)
 check("the pause blocks the manual route", r.status_code == 400 and "paused" in r.text.lower(), f"{r.status_code} {r.text[:120]}")
 check("the pause blocks the domain gate", publishing.emergency()["paused"] is True)

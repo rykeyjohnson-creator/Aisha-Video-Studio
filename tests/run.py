@@ -98,6 +98,7 @@ def main() -> int:
                 ("channel routes over HTTP: auth, CSRF, 404s, bindings, library", ["tests/test_channels_api.py"]),
                 ("publishing isolation: one backend gate for every entry point, audit, notices, emergency pause", ["tests/test_publishing.py"]),
                 ("publishing isolation over HTTP: manual route, approval, admin pause, cross-user refusal", ["tests/test_publishing_api.py"]),
+                ("publishing hardening: approval fingerprints, complete audit, fail-closed pause, concurrency", ["tests/test_publishing_hardening.py"]),
                 ("live always gives a clip, hand clips always titled", ["tests/test_live_floor.py"]),
                 ("live now: find a streamer, clip 24/7", ["tests/test_discover.py"]),
                 ("rising now: your streamers' fastest-growing new videos", ["tests/test_rising.py"]),
