@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset your Aisha Studio password</title>
+<meta name="description" content="Reset the password for your Aisha Studio account.">
+<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08040F; --panel:#120A1E; --card:#171026; --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
+  --text:#F8F5FD; --dim:#B5A9C8; --faint:#8B7DA0;
+  --orange:#FF8A2A; --gold:#F4D3A0; --grad-gold:linear-gradient(135deg,#FFE7C2 0%,#E2AE6C 55%,#C98A4B 100%); --grad:linear-gradient(135deg,#FFB067 0%,#FF7A00 52%,#FF5C8A 100%);
+  --good:#34D399; --bad:#FF9AA2;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.6 "Manrope","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:grid;place-items:center;padding:28px 18px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
+  radial-gradient(60% 60% at 15% 8%,rgba(124,58,237,.28),transparent 60%),
+  radial-gradient(50% 50% at 90% 92%,rgba(255,122,0,.14),transparent 60%)}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+svg{width:18px;height:18px;flex:none;fill:currentColor}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.card{position:relative;width:100%;max-width:440px;background:linear-gradient(180deg,var(--card),var(--panel));border:1px solid var(--line);border-radius:22px;padding:34px 32px 28px;box-shadow:0 40px 90px -40px rgba(0,0,0,.9)}
+.brand{display:flex;justify-content:center;margin-bottom:22px}
+.brand img{height:40px;width:auto}
+.card h2{font-family:"Sora","Segoe UI",system-ui,sans-serif;font-weight:600;font-size:26px;line-height:1.2;letter-spacing:-.03em;font-weight:700;text-align:center}
+.card>p.lead{color:var(--dim);margin:8px 0 24px;font-size:14.5px;text-align:center}
+form{display:flex;flex-direction:column;gap:14px}
+label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600;color:var(--dim)}
+.field{position:relative;display:flex;align-items:center}
+.field>svg{position:absolute;left:15px;width:19px;height:19px;color:var(--faint);pointer-events:none}
+input{width:100%;height:50px;padding:0 15px 0 46px;border-radius:11px;border:1px solid var(--line-2);background:rgba(9,4,16,.55);color:var(--text);font:inherit;font-size:15px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+input::placeholder{color:var(--faint)}
+input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,139,51,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;height:50px;padding:0 22px;border-radius:12px;border:0;background:var(--grad);color:#1A0D00;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;box-shadow:0 14px 32px -14px rgba(255,122,0,.7);transition:transform .15s ease,filter .15s ease}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn:disabled{opacity:.6;cursor:progress;transform:none}
+.err{display:none;background:rgba(211,52,63,.12);border:1px solid rgba(211,52,63,.35);color:var(--bad);padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:500}
+.err.on{display:block}
+.okbox{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:#8FF0CE;padding:14px 16px;border-radius:11px;font-size:14px;line-height:1.55}
+.swap{margin-top:22px;text-align:center;color:var(--dim);font-size:14px}
+.swap a{color:var(--orange);font-weight:600;text-decoration:none}
+.swap a:hover{text-decoration:underline}
+.hint{font-size:12px;color:var(--faint);font-weight:400}
+.legal{margin-top:16px;font-size:11.5px;color:var(--faint);text-align:center}
+.legal a{color:var(--dim)}
+@media (max-width:480px){body{padding:0}.card{border-radius:0;border-left:0;border-right:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center}}
+</style>
+</head>
+<body>
+<div class="card">
+  <a class="brand" href="/" aria-label="Aisha Studio home"><img src="/brand/logo-light.svg" alt="Aisha Studio"></a>
+  <h2 id="h">Reset your password</h2><p class="lead" id="p">Enter the email you signed up with and we'll send you a link to choose a new password.</p>
+  <form id="ask" novalidate>
+    <div class="err" id="err" role="alert"></div>
+    <label>Email<span class="field"><svg viewBox="0 0 256 256"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48Zm-96,85.15L52.57,64H203.43ZM98.71,128,40,181.81V74.19Zm11.84,10.85,12,11.05a8,8,0,0,0,10.82,0l12-11.05,58,53.15H52.57ZM157.29,128,216,74.18V181.82Z"/></svg><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></span></label>
+    <button class="btn" id="go1"><svg viewBox="0 0 256 256"><path d="M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68Z"/></svg>Send reset link</button>
+  </form>
+  <div id="sent" hidden><div class="okbox">If there's an account for that email, a reset link is on its way. It works for one hour. Check your spam folder if you don't see it.</div></div>
+  <form id="set" novalidate hidden>
+    <div class="err" id="err2" role="alert"></div>
+    <label>New password<span class="field"><svg viewBox="0 0 256 256"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96Zm88,136H72V96H184ZM128,144a12,12,0,1,1-12,12A12,12,0,0,1,128,144Z"/></svg><input id="pw" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"></span></label>
+    <label>Type it again<span class="field"><svg viewBox="0 0 256 256"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96Zm88,136H72V96H184ZM128,144a12,12,0,1,1-12,12A12,12,0,0,1,128,144Z"/></svg><input id="pw2" type="password" autocomplete="new-password" required minlength="8" placeholder="Same password again"></span></label>
+    <button class="btn" id="go2">Save new password</button>
+  </form>
+  <p class="swap"><a href="/login">Back to sign in</a></p>
+  <p class="legal">© <span id="year"></span> Aisha Studio · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+</div>
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+const q = new URLSearchParams(location.search), token = q.get("t");
+const $ = id => document.getElementById(id);
+const fail = (box, m) => { $(box).textContent = m; $(box).classList.add("on"); };
+if (token) {
+  $("ask").hidden = true; $("set").hidden = false;
+  $("h").textContent = "Choose a new password"; $("p").textContent = "You'll be signed in, and signed out everywhere else.";
+}
+$("ask").addEventListener("submit", async e => {
+  e.preventDefault(); $("err").classList.remove("on");
+  const email = $("email").value.trim(); if (!email) return fail("err", "Enter your email.");
+  $("go1").disabled = true;
+  try {
+    const r = await fetch("/api/auth/forgot", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email})});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Something went wrong. Try again.");
+    $("ask").hidden = true; $("sent").hidden = false;
+  } catch (err) { fail("err", err.message); $("go1").disabled = false; }
+});
+$("set").addEventListener("submit", async e => {
+  e.preventDefault(); $("err2").classList.remove("on");
+  const a = $("pw").value, b = $("pw2").value;
+  if (a.length < 8) return fail("err2", "Use at least 8 characters.");
+  if (a !== b) return fail("err2", "The two passwords don't match.");
+  $("go2").disabled = true;
+  try {
+    const r = await fetch("/api/auth/reset", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({token, password:a})});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Something went wrong. Try again.");
+    location.href = "/app";
+  } catch (err) { fail("err2", err.message); $("go2").disabled = false; }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in to Aisha Studio</title>
+<meta name="description" content="Sign in or create your Aisha Studio account.">
+<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08040F; --panel:#120A1E; --card:#171026; --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
+  --text:#F8F5FD; --dim:#B5A9C8; --faint:#8B7DA0;
+  --orange:#FF8A2A; --violet:#8B5CF6; --violet-soft:rgba(139,92,246,.16);
+  --gold:#F4D3A0; --gold-2:#E2AE6C; --rose:#FF5C8A;
+  --grad-gold:linear-gradient(135deg,#FFE7C2 0%,#E2AE6C 55%,#C98A4B 100%);
+  --grad:linear-gradient(135deg,#FFB067 0%,#FF7A00 52%,#FF5C8A 100%);
+  --good:#34D399; --bad:#FF9AA2;
+  --shadow:0 40px 90px -40px rgba(0,0,0,.9);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Manrope","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+img{display:block;max-width:100%}
+svg{width:18px;height:18px;flex:none;fill:currentColor}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
+  radial-gradient(60% 60% at 12% 8%,rgba(124,58,237,.30),transparent 60%),
+  radial-gradient(50% 50% at 92% 92%,rgba(255,122,0,.16),transparent 60%)}
+.shell{position:relative;min-height:100vh;display:grid;place-items:center;padding:28px 20px}
+.panel{width:100%;max-width:1040px;background:var(--panel);border:1px solid var(--line);border-radius:26px;overflow:hidden;display:grid;grid-template-columns:1.02fr 1fr;box-shadow:var(--shadow)}
+.art{position:relative;min-height:640px;overflow:hidden;isolation:isolate;padding:36px}
+.art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3}
+.art::before{content:"";position:absolute;inset:0;z-index:-2;background:
+  radial-gradient(80% 60% at 10% 10%,rgba(109,40,217,.55),transparent 62%),
+  radial-gradient(60% 50% at 95% 90%,rgba(255,122,0,.30),transparent 60%),
+  linear-gradient(180deg,rgba(8,4,15,.25),rgba(8,4,15,.45) 45%,rgba(8,4,15,.95))}
+.art::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 60%,rgba(18,10,30,.85))}
+.art .brand{height:40px;width:auto}
+.art .inner{position:absolute;left:36px;right:36px;bottom:36px}
+.art .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans,"Manrope",sans-serif);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);background:rgba(244,211,160,.1);border:1px solid rgba(244,211,160,.28);padding:6px 11px;border-radius:999px;margin-bottom:16px}
+.art .eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(244,211,160,.16);animation:pulse 1.6s infinite}
+.art h1{font-family:"Sora","Segoe UI",system-ui,sans-serif;font-size:clamp(26px,2.8vw,37px);line-height:1.12;letter-spacing:-.04em;font-weight:600;color:#fff}
+.art h1 em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em;background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.art h1 em{font-style:normal;color:var(--orange)}
+.art ul{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-direction:column;gap:11px;color:#CFC4DE;font-size:14px}
+.art li{display:flex;gap:10px;align-items:flex-start}
+.art li svg{width:18px;height:18px;color:var(--orange);margin-top:2px}
+.art .foot{position:absolute;top:36px;right:36px;font-size:12px;color:#B8AACB}
+@keyframes pulse{50%{opacity:.35}}
+.formside{background:linear-gradient(180deg,var(--card),var(--panel));border-left:1px solid rgba(244,211,160,.1);padding:44px 44px 36px;display:flex;flex-direction:column;justify-content:center}
+.mobile-brand{display:none;margin-bottom:24px}
+.mobile-brand img{height:38px;width:auto}
+.formside h2{font-family:"Sora","Segoe UI",system-ui,sans-serif;font-weight:600;font-size:29px;line-height:1.15;letter-spacing:-.03em;font-weight:700}
+.formside .lead{color:var(--dim);font-size:14.5px;margin:8px 0 24px}
+form{display:flex;flex-direction:column;gap:14px}
+label.fl{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600;color:var(--dim)}
+.field{position:relative;display:flex;align-items:center}
+.field>svg{position:absolute;left:16px;width:20px;height:20px;color:var(--faint);pointer-events:none}
+.field input{width:100%;height:52px;border-radius:12px;border:1px solid var(--line-2);background:rgba(9,4,16,.55);color:var(--text);font:inherit;font-size:15px;padding:0 48px 0 48px;outline:none;transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease}
+.field input::placeholder{color:var(--faint)}
+.field input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,139,51,.12)}
+.field .eye{position:absolute;right:8px;width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--faint);cursor:pointer}
+.field .eye:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.pwrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pwrow a{color:var(--orange);font-weight:600;text-decoration:none;font-size:13px}
+.pwrow a:hover{text-decoration:underline}
+.hint{font-size:12px;color:var(--faint);font-weight:400}
+.grad-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:52px;padding:0 24px;border:0;border-radius:11px;background:var(--grad);color:#1A0D00;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;text-decoration:none;box-shadow:0 14px 32px -14px rgba(255,122,0,.7);transition:transform .15s ease,filter .15s ease}
+.grad-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.grad-btn:disabled{opacity:.6;cursor:progress;transform:none}
+.grad-btn svg{width:18px;height:18px}
+.or{display:flex;align-items:center;gap:13px;color:var(--faint);font-size:12.5px;margin:20px 0 14px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.social{display:flex;align-items:center;justify-content:center;gap:10px;height:48px;border-radius:11px;border:1px solid var(--line-2);background:rgba(9,4,16,.35);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;transition:background-color .15s ease,border-color .15s ease}
+.social:hover{border-color:var(--faint);background:rgba(255,255,255,.05)}
+.social svg{width:19px;height:19px}
+.social+.social{margin-top:10px}
+.err{display:none;background:rgba(211,52,63,.12);border:1px solid rgba(211,52,63,.35);color:var(--bad);padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:500}
+.err.on{display:block}
+.note{display:none;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:#8FF0CE;padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:500}
+.note.on{display:block}
+.swap{margin-top:22px;text-align:center;color:var(--dim);font-size:14px}
+.swap a{color:var(--gold);font-weight:700;text-decoration:none}
+.swap a:hover{text-decoration:underline}
+.guestlink{background:none;border:0;padding:6px 0;color:var(--dim);font:inherit;font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(244,211,160,.45)}
+.guestlink:hover{color:var(--gold);text-decoration-color:var(--gold)}
+.guestlink:disabled{opacity:.6;cursor:progress}
+.legal{margin-top:16px;font-size:11.5px;color:var(--faint);text-align:center;line-height:1.5}
+.legal a{color:var(--dim)}
+.remrow{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;margin-top:-2px}
+.remember{display:inline-flex;align-items:center;gap:9px;color:var(--dim);cursor:pointer;user-select:none}
+.remember input{position:absolute;opacity:0;pointer-events:none}
+.remember .box{width:19px;height:19px;border-radius:5px;border:1px solid var(--line-2);background:rgba(9,4,16,.5);display:grid;place-items:center;transition:background-color .15s ease,border-color .15s ease}
+.remember .box svg{width:12px;height:12px;color:#241000;opacity:0;transition:opacity .15s ease}
+.remember input:checked+.box{background:var(--grad);border-color:transparent}
+.remember input:checked+.box svg{opacity:1}
+.remember input:focus-visible+.box{outline:2px solid var(--orange);outline-offset:2px}
+.remrow a{color:var(--orange);font-weight:600;text-decoration:none}
+.remrow a:hover{text-decoration:underline}
+.credit{margin-top:20px;text-align:center;font-size:11.5px;color:var(--faint)}
+.credit b{color:var(--dim);font-weight:600}
+.credit .heart{color:#FF4D6D}
+.check{display:none;text-align:center;padding:10px 0}
+.check.on{display:block}
+.check .ico{width:64px;height:64px;border-radius:18px;margin:0 auto 18px;background:rgba(255,139,51,.12);border:1px solid rgba(255,139,51,.3);color:var(--orange);display:grid;place-items:center}
+.check .ico svg{width:30px;height:30px}
+.check h2{margin-bottom:8px}
+.check p{color:var(--dim);line-height:1.6;margin:0 0 8px;font-size:14.5px}
+.check b{color:var(--text)}
+.check .small{font-size:12.5px;color:var(--faint);margin-top:14px}
+.check a{color:var(--orange);font-weight:600;text-decoration:none}
+@media (max-width:900px){
+  .panel{grid-template-columns:1fr;max-width:480px}
+  .art{display:none}
+  .mobile-brand{display:block}
+  .formside{padding:34px 26px 30px}
+}
+@media (max-width:480px){
+  .shell{padding:0}
+  .panel{border-radius:0;border-left:0;border-right:0;min-height:100vh;align-content:center}
+}
+
+.panel{border-color:rgba(244,211,160,.16)}
+.art .brand{filter:drop-shadow(0 8px 22px rgba(255,122,0,.22))}
+.art .foot{color:var(--gold);letter-spacing:.02em}
+.formside .lead{color:var(--dim)}
+.formside a{color:var(--gold)}
+.social{border-color:rgba(255,255,255,.12)}
+.social:hover{border-color:rgba(244,211,160,.45);background:rgba(244,211,160,.06)}
+</style>
+</head>
+<body>
+<div class="shell"><div class="panel">
+  <aside class="art">
+    <img src="/brand/hero-studio.jpg" alt="">
+    <a href="/" aria-label="Aisha Studio home"><img class="brand" src="/brand/logo-light.svg" alt="Aisha Studio"></a>
+    <span class="foot">Free to start · No card needed</span>
+    <div class="inner">
+      <span class="eyebrow"><i></i>AI clip studio</span>
+      <h1>Clips from every stream, <em>without watching all of it.</em></h1>
+      <ul>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Records live streams and clips them as they happen</span></li>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Vertical clips with word-by-word captions and a hook</span></li>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Your own AI key, your own storage, no watermarks</span></li>
+      </ul>
+    </div>
+  </aside>
+  <main class="formside">
+    <a class="mobile-brand" href="/"><img src="/brand/logo-light.svg" alt="Aisha Studio"></a>
+    <div class="check" id="check">
+      <div class="ico"><svg viewBox="0 0 256 256"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48Zm-96,85.15L52.57,64H203.43ZM98.71,128,40,181.81V74.19Zm11.84,10.85,12,11.05a8,8,0,0,0,10.82,0l12-11.05,58,53.15H52.57ZM157.29,128,216,74.18V181.82Z"/></svg></div>
+      <h2>Confirm your email</h2>
+      <p>We sent a link to <b id="ckmail">your email</b>.</p>
+      <p>Open it and press the link, then come back here and sign in.</p>
+      <p class="small">Nothing there? Check spam or promotions. · <a href="/login">Back to sign in</a></p>
+    </div>
+    <div id="formside">
+      <h2 id="h"></h2><p class="lead" id="p"></p>
+      <a class="social" id="google" href="/auth/google/start" hidden style="margin-bottom:12px">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.6 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.7 24c0-1.6.3-3.2.8-4.6l-7.9-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>
+        <span id="gtext"></span></a>
+      <button class="social" id="gh" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+        GitHub</button>
+      <div class="or" id="or">or continue with your email</div>
+      <form id="f" novalidate>
+        <div class="err" id="err" role="alert"></div>
+        <div class="note" id="note"></div>
+        <label class="fl" id="namebox">Your name
+          <span class="field"><svg viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg>
+          <input id="name" autocomplete="name" placeholder="What should we call you?" maxlength="80"></span>
+        </label>
+        <label class="fl">Email
+          <span class="field"><svg viewBox="0 0 256 256"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48Zm-96,85.15L52.57,64H203.43ZM98.71,128,40,181.81V74.19Zm11.84,10.85,12,11.05a8,8,0,0,0,10.82,0l12-11.05,58,53.15H52.57ZM157.29,128,216,74.18V181.82Z"/></svg>
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></span>
+        </label>
+        <label class="fl">Password
+          <span class="field"><svg viewBox="0 0 256 256"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96Zm88,136H72V96H184ZM128,144a12,12,0,1,1-12,12A12,12,0,0,1,128,144Z"/></svg>
+          <input id="password" type="password" required minlength="8" placeholder="Your password">
+          <button type="button" class="eye" id="pwshow" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 256 256"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg></button></span>
+          <span class="hint" id="pwhint">At least 8 characters.</span>
+        </label>
+        <div class="remrow" id="remrow">
+          <label class="remember"><input type="checkbox" id="remember" checked><span class="box"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg></span>Remember me</label>
+          <a href="/reset">Forgot password?</a>
+        </div>
+        <button class="grad-btn" id="go" type="submit"></button>
+      </form>
+      <p class="legal" id="legal">By continuing you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+      <p class="swap" id="swap"></p>
+      <p class="swap guestline" id="guestline" hidden><button class="guestlink" id="guestBtn" type="button">Look around without an account <span aria-hidden="true">→</span></button></p>
+      <p class="credit">Designed &amp; Developed by <span class="heart">❤</span> <b>Sanjeev Kumar</b></p>
+    </div>
+  </main>
+</div></div>
+<script>
+const $ = id => document.getElementById(id);
+const up = location.pathname === "/signup";
+const next = new URLSearchParams(location.search).get("next");
+const dest = next && /^\/(?![\/\\])[^\\\t\r\n]*$/.test(next) ? next : "/app";
+document.title = up ? "Create your Aisha Studio account" : "Sign in to Aisha Studio";
+$("h").textContent = up ? "Create your account" : "Welcome Back!";
+$("p").textContent = up ? "Start clipping in a couple of minutes." : "Sign in to get back to your clips.";
+$("go").innerHTML = up
+  ? 'Create account <svg viewBox="0 0 256 256"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>'
+  : 'Sign In <svg viewBox="0 0 256 256"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>';
+$("gtext").textContent = up ? "Sign up with Google" : "Sign in with Google";
+$("namebox").hidden = !up; $("pwhint").hidden = !up; $("remrow").hidden = up;
+$("password").autocomplete = up ? "new-password" : "current-password";
+$("password").placeholder = up ? "Choose a password" : "Your password";
+$("pwshow").addEventListener("click", () => {
+  const p = $("password"), on = p.type === "password";
+  p.type = on ? "text" : "password";
+  $("pwshow").setAttribute("aria-pressed", String(on));
+  $("pwshow").setAttribute("aria-label", on ? "Hide password" : "Show password");
+  p.focus();
+});
+$("swap").innerHTML = up ? 'Already have an account? <a href="/login">Sign in</a>' : 'New to Aisha Studio? <a href="/signup">Create an account</a>';
+$("google").href = "/auth/google/start?next=" + encodeURIComponent(dest);
+const fail = m => { $("err").textContent = m; $("err").classList.add("on"); };
+const qs = new URLSearchParams(location.search);
+if (qs.get("error") === "google") fail("Google sign-in didn't finish. Try again, or use your email.");
+if (qs.get("verify_error")) fail(qs.get("verify_error"));
+if (qs.get("confirm")) fail("Confirm your email first. Sign in and we'll send you a new link.");
+if (qs.get("verified")) { $("note").textContent = "Email confirmed. Sign in to start clipping."; $("note").classList.add("on"); }
+$("gh").addEventListener("click", () => fail("GitHub sign-in is coming soon. Use Google or your email for now."));
+const checkEmail = mail => { $("ckmail").textContent = mail || "your email"; $("formside").hidden = true; $("check").classList.add("on"); };
+fetch("/api/public").then(r => r.json()).then(p => {
+  if (p.google) { $("google").hidden = false; }
+  if (p.guest && $("guestline")) $("guestline").hidden = false;
+}).catch(() => {});
+const guestBtn = $("guestBtn");
+if (guestBtn) guestBtn.addEventListener("click", async () => {
+  guestBtn.disabled = true; guestBtn.textContent = "Opening the studio…";
+  try {
+    const r = await fetch("/api/auth/guest", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+    if (!r.ok) throw new Error("Guest mode is off on this server.");
+    location.href = "/app";
+  } catch (e) { guestBtn.disabled = false; guestBtn.textContent = "Look around without an account →"; fail(e.message); }
+});
+fetch("/api/auth/me").then(r => r.ok ? r.json() : null).then(d => {
+  if (d && d.user) location.replace(dest);
+}).catch(() => {});
+$("f").addEventListener("submit", async e => {
+  e.preventDefault(); $("err").classList.remove("on");
+  const email = $("email").value.trim(), password = $("password").value;
+  if (!email || !password) return fail("Enter your email and password.");
+  if (up && password.length < 8) return fail("Use at least 8 characters for your password.");
+  $("go").disabled = true;
+  try {
+    const r = await fetch(up ? "/api/auth/signup" : "/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email, password, name:$("name").value.trim(), remember:$("remember").checked})});
+    const d = await r.json().catch(() => ({}));
+    if (d.confirm) { checkEmail(d.email || email); return; }
+    if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Something went wrong. Try again.");
+    location.href = dest;
+  } catch (err) { fail(err.message); $("go").disabled = false; }
+});
+</script>
+</body>
+</html>

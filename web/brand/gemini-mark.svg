@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="g" x1="10" y1="6" x2="54" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE3B8"/>
+      <stop offset=".42" stop-color="#FF9A4C"/>
+      <stop offset=".78" stop-color="#FF5C8A"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <radialGradient id="h" cx="0" cy="0" r="1" gradientTransform="translate(32 32) rotate(90) scale(30)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE3B8" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#FFE3B8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="31" fill="url(#h)"/>
+  <circle cx="32" cy="32" r="29" stroke="url(#g)" stroke-opacity=".34" stroke-width="1.4"/>
+  <path d="M32 3.5c2.42 14.9 9.18 21.66 24.08 24.08C41.18 29.99 34.42 36.75 32 51.65 29.58 36.75 22.82 29.99 7.92 27.58 22.82 25.16 29.58 18.4 32 3.5Z" fill="url(#g)"/>
+  <path d="M49.5 8.5c.58 3.56 2.19 5.17 5.75 5.75-3.56.58-5.17 2.19-5.75 5.75-.58-3.56-2.19-5.17-5.75-5.75 3.56-.58 5.17-2.19 5.75-5.75Z" fill="#FFE3B8"/>
+</svg>

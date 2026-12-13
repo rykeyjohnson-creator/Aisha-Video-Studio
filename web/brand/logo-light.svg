@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 120" fill="none">
+  <defs>
+    <linearGradient id="ag" x1="16%" y1="94%" x2="92%" y2="8%">
+      <stop offset="0" stop-color="#F97316"/>
+      <stop offset=".38" stop-color="#FF8B33"/>
+      <stop offset=".68" stop-color="#A855F7"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <path d="M37 26 L97 60 L37 94 Z" stroke="url(#ag)" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="126" y="78" font-family="Poppins, Geist, 'Segoe UI', system-ui, sans-serif" font-size="52" font-weight="700" letter-spacing="-2" fill="#FFFFFF">Aisha<tspan fill="#FF8B33"> Studio</tspan></text>
+</svg>

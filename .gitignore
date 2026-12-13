@@ -1,0 +1,75 @@
+# ---- never publish: settings, keys and anything users made
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*service-account*.json
+*client_secret*.json
+data/
+storage.json
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.log
+
+# ---- this computer only
+.claude/
+CLAUDE.local.md
+.vscode/
+.idea/
+*.bat
+Thumbs.db
+.DS_Store
+
+# ---- Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# ---- AI chats, screenshots and other local scratch files
+.gemini/
+.claude/
+CLAUDE.local.md
+
+# ---- models and media: never in Git (kept in the project and in backups)
+*.onnx
+*.mp4
+*.m4a
+*.mp3
+*.wav
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.ico
+*.mov
+*.mkv
+*.webm
+
+# ---- generated archives, dumps and editor leftovers
+*.bak
+*.backup
+*.orig
+*.rej
+*.swp
+*~
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.tmp
+tmp/
+build/
+dist/
+node_modules/

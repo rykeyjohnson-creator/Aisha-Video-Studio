@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aisha Studio — Create, Edit &amp; Share Videos Like a Pro</title>
+<meta name="description" content="Aisha Studio is your AI video editing and clipping platform. Turn long streams and videos into captioned vertical clips for Shorts, Reels and TikTok.">
+<link rel="canonical" href="{{SITE}}/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0B0614">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aisha Studio">
+<meta property="og:url" content="{{SITE}}/">
+<meta property="og:title" content="Aisha Studio — Create, Edit &amp; Share Videos Like a Pro">
+<meta property="og:description" content="AI clipping for Twitch, Kick and YouTube streams. Captioned vertical clips while the stream is still live.">
+<meta property="og:image" content="{{SITE}}/brand/hero-studio.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js")</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Aisha Studio","applicationCategory":"MultimediaApplication","operatingSystem":"Web browser","url":"{{SITE}}/","image":"{{SITE}}/brand/logo.svg","description":"AI video editing and clipping platform that turns Twitch, Kick and YouTube live streams and videos into captioned vertical clips for Shorts, Reels and TikTok.","isAccessibleForFree":true,"featureList":["Clips live streams while they are live","AI picks the best moments","Word-by-word captions","Vertical 9:16 clips","Twitch, Kick and YouTube","Posts to YouTube Shorts and Instagram Reels"]}</script>
+<style>
+:root{
+  --bg:#05030B; --bg-2:#090512; --panel:#0C0717; --card:#120B21; --card-2:#181029;
+  --line:rgba(240,225,255,.09); --line-2:rgba(240,225,255,.17);
+  --text:#FBF7FF; --dim:#BDB0D6; --faint:#8E80A9;
+  --orange:#FF8A2A; --orange-2:#FF6600; --orange-hi:#FFB067;
+  --gold:#F4D3A0; --gold-2:#E2AE6C; --gold-soft:rgba(244,211,160,.12);
+  --violet:#8B5CF6; --violet-2:#6D28D9; --violet-soft:rgba(139,92,246,.18);
+  --rose:#FF5C8A; --good:#34D399;
+  --grad:linear-gradient(135deg,#FFB067 0%,#FF7A00 46%,#FF5C8A 100%);
+  --grad-gold:linear-gradient(135deg,#FFE7C2 0%,#E2AE6C 55%,#C98A4B 100%);
+  --display:"Sora","Segoe UI",system-ui,sans-serif; --sans:"Manrope","Segoe UI",system-ui,sans-serif;
+  --serif:"Instrument Serif",Georgia,serif;
+  --r-lg:24px; --r:15px; --r-sm:11px;
+  --shadow:0 40px 100px -40px rgba(0,0,0,.95);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:dark;
+}
+body.light{
+  --bg:#F7F3FC; --gold:#9A6B2F; --gold-2:#B07C3B; --bg-2:#FFFFFF; --panel:#FFFFFF; --card:#FFFFFF; --card-2:#F4EEFC;
+  --line:#E8DFF4; --line-2:#D9CCEC;
+  --text:#180F26; --dim:#5E5372; --faint:#8A7C9E;
+  --violet-soft:rgba(124,58,237,.10);
+  --shadow:0 30px 70px -40px rgba(70,30,130,.35);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+[id]{scroll-margin-top:88px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Manrope","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background-color .3s ease,color .3s ease}
+h1,h2,h3,h4,p{margin:0}
+a{color:inherit}
+img,video{display:block;max-width:100%}
+svg{width:18px;height:18px;flex:none;fill:currentColor}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+h1,h2,h3,.brand-font{font-family:"Sora","Segoe UI",system-ui,sans-serif;font-weight:700}
+h1 em,h2.sec em,h3 em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400}
+.wrap{max-width:1220px;margin:0 auto;padding:0 24px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.kicker::before{content:"";width:26px;height:1px;border-radius:2px;background:var(--grad-gold);box-shadow:0 0 12px rgba(244,211,160,.45)}
+h2.sec{font-family:var(--display);font-size:clamp(29px,3.4vw,46px);line-height:1.1;letter-spacing:-.035em;font-weight:650}
+h2.sec em{background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic}
+.sub{color:var(--dim);font-size:16px;margin-top:14px;max-width:620px}
+.grad-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 24px;border:0;border-radius:12px;background:var(--grad);color:#241000;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;box-shadow:0 12px 30px -12px rgba(255,122,0,.6);transition:transform .15s var(--ease),box-shadow .15s ease,filter .15s ease}
+.grad-btn:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 16px 36px -12px rgba(255,122,0,.75)}
+.ghost-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 22px;border-radius:12px;border:1px solid var(--line-2);background:transparent;color:var(--text);font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:border-color .15s ease,background-color .15s ease}
+.ghost-btn:hover{border-color:var(--orange);background:var(--violet-soft)}
+.btn-pill{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--grad);color:#241000;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 12px 28px -14px rgba(255,122,0,.75);transition:filter .15s ease,transform .15s ease}
+.btn-pill:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-pill svg{width:17px;height:17px}
+section{padding:86px 0;position:relative}
+.js .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ---------- nav */
+header.nav{position:sticky;top:0;z-index:40;background:rgba(8,4,15,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid transparent;transition:border-color .2s ease,background-color .3s ease}
+body.light header.nav{background:rgba(255,255,255,.8)}
+header.nav.stuck{border-color:var(--line)}
+header.nav .wrap{display:flex;align-items:center;gap:22px;height:72px;max-width:1300px}
+header.nav .logo img{height:38px;width:auto}header.nav .logo .lg-dark{display:none}body.light header.nav .logo .lg-light{display:none}body.light header.nav .logo .lg-dark{display:block}
+header.nav nav{display:flex;gap:4px;flex:1;justify-content:center;font-size:15px;font-weight:500}
+header.nav nav a{position:relative;display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--dim);padding:9px 15px;border-radius:10px;transition:color .15s ease,background-color .15s ease}
+header.nav nav a svg{width:17px;height:17px;color:var(--orange)}
+header.nav nav a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+body.light header.nav nav a:hover{background:rgba(124,58,237,.06)}
+header.nav nav a.on{color:var(--orange)}
+header.nav nav a.on::after{content:"";position:absolute;left:15px;right:15px;bottom:2px;height:2px;border-radius:2px;background:var(--grad)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-signin{color:var(--dim);text-decoration:none;font-weight:600;font-size:14.5px;padding:9px 12px;border-radius:9px;transition:color .15s ease,background-color .15s ease}
+.nav-signin:hover{color:var(--text);background:rgba(255,255,255,.05)}
+body.light .nav-signin:hover{background:rgba(124,58,237,.07)}
+.theme-btn{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:0;background:transparent;color:var(--dim);cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.theme-btn:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.theme-btn .moon{display:none}
+body.light .theme-btn .sun{display:none}
+body.light .theme-btn .moon{display:block}
+.burger{display:none;width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);place-items:center;cursor:pointer}
+.mobile-nav{display:none;position:absolute;top:72px;left:0;right:0;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 24px 18px;flex-direction:column;gap:4px}
+.mobile-nav a{text-decoration:none;color:var(--dim);padding:12px 8px;border-radius:10px;font-weight:500}
+.mobile-nav a:hover{background:var(--violet-soft);color:var(--text)}
+.mobile-nav.open{display:flex}
+
+/* ---------- hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);min-height:calc(100svh - 74px);padding:0;background:var(--panel);position:relative;overflow:hidden}
+.hero-art{position:relative;min-height:700px;overflow:hidden;isolation:isolate}
+.hero-art>.bg,.hero-art>video.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:saturate(1.02) contrast(1.04) brightness(.92);z-index:-3}
+.hero-art::before{content:"";position:absolute;inset:0;z-index:-2;background:
+  radial-gradient(60% 44% at 6% 4%,rgba(109,40,217,.26),transparent 62%),
+  radial-gradient(50% 42% at 96% 90%,rgba(255,122,0,.15),transparent 64%),
+  linear-gradient(180deg,rgba(5,3,11,.04) 0%,rgba(5,3,11,.10) 22%,rgba(5,3,11,.26) 38%,rgba(5,3,11,.40) 52%,rgba(5,3,11,.56) 70%,rgba(5,3,11,.72) 100%)}
+.hero-art::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 52%,rgba(12,7,23,.82) 100%)}
+@media (max-width:900px){.hero-art::after{display:none}}
+.hero-copy{position:absolute;left:0;right:0;bottom:0;padding:0 52px 54px;z-index:3;max-width:760px}
+.hero-copy::before{content:"";position:absolute;inset:-40px -52px -54px;z-index:-1;pointer-events:none;background:
+  radial-gradient(70% 60% at 18% 84%,rgba(5,3,11,.72),transparent 72%),
+  linear-gradient(180deg,rgba(5,3,11,0) 0%,rgba(5,3,11,.42) 20%,rgba(5,3,11,.74) 42%,rgba(5,3,11,.92) 62%,rgba(5,3,11,.98) 100%)}
+.hero-copy .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#FFC08A;background:rgba(255,139,51,.14);border:1px solid rgba(255,139,51,.35);padding:6px 12px;border-radius:999px;margin-bottom:18px}
+.hero-copy .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(255,139,51,.18);animation:pulse 1.6s infinite}
+.hero-copy h1{font-family:var(--display);font-size:clamp(38px,4.6vw,72px);line-height:1.02;letter-spacing:-.05em;font-weight:650;color:#fff;text-shadow:0 10px 50px rgba(0,0,0,.45)}
+.hero-copy h1 em{color:var(--gold);background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;text-shadow:none}
+
+
+.hero-copy p{color:#E7DDF4;font-size:17.5px;line-height:1.62;max-width:560px;margin:18px 0 24px;text-shadow:0 2px 18px rgba(3,1,7,.75)}
+.hero-copy p b{color:#fff;font-weight:700}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.hero-cta .grad-btn{height:52px;border-radius:10px;padding:0 26px;background:var(--grad);box-shadow:0 16px 40px -16px rgba(255,122,0,.7)}
+.hero-cta .ghost-btn{height:52px;border-radius:10px;background:rgba(9,4,16,.42);backdrop-filter:blur(10px)}
+.hero-cta .ghost-btn:hover{border-color:var(--gold);background:rgba(244,211,160,.1)}
+.hero-meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;color:var(--dim);font-size:13px}
+.hero-meta span{display:inline-flex;align-items:center;gap:7px}
+.hero-meta svg,.hero-meta img{width:15px;height:15px;color:var(--gold);object-fit:contain}
+.hero-meta .livepulse{width:7px;height:7px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 4px rgba(255,92,138,.18);animation:pulse 1.5s infinite}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:9px;height:46px;padding:0 16px;border-radius:12px;background:rgba(18,10,30,.62);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:14px;font-weight:500;color:#F2ECFA}
+.chip svg{width:18px;height:18px}
+.chip.c1 svg{color:var(--orange)} .chip.c2 svg{color:var(--good)} .chip.c3 svg{color:var(--violet)}
+.float-clip{position:absolute;right:28px;top:96px;width:170px;z-index:4;filter:drop-shadow(0 24px 40px rgba(0,0,0,.55));animation:floaty 6s ease-in-out infinite}
+.float-clip .frame{position:relative;border-radius:18px;overflow:hidden;border:4px solid rgba(255,255,255,.14);background:#000;aspect-ratio:9/16}
+.float-clip video{width:100%;height:100%;object-fit:cover}
+.float-clip .badge{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;gap:5px;background:rgba(10,5,18,.72);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:10px;font-weight:600;padding:4px 8px;border-radius:999px;backdrop-filter:blur(6px)}
+.float-clip .badge svg{width:11px;height:11px;color:#FFE600}
+@keyframes floaty{50%{transform:translateY(-12px)}}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ---------- auth card */
+.hero-auth{display:flex;align-items:center;justify-content:center;padding:44px 44px;background:
+  radial-gradient(70% 60% at 80% 0%,rgba(124,58,237,.18),transparent 60%),
+  radial-gradient(60% 50% at 0% 100%,rgba(255,122,0,.08),transparent 60%),var(--panel);position:relative}
+.auth-card{width:100%;max-width:430px;background:linear-gradient(165deg,rgba(26,17,43,.9),rgba(13,8,24,.94));border:1px solid rgba(244,211,160,.2);border-radius:26px;padding:34px 34px 28px;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);position:relative;z-index:2}
+.auth-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(244,211,160,.5),transparent 42%,rgba(139,92,246,.35));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+body.light .auth-card{background:#fff}
+.auth-brand{display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.auth-brand img{height:44px;width:auto}.auth-brand .lg-dark{display:none}body.light .auth-brand .lg-light{display:none}body.light .auth-brand .lg-dark{display:block}
+.auth-card h2{font-family:var(--display);font-size:30px;line-height:1.15;letter-spacing:-.035em;text-align:center;font-weight:600}
+.auth-card .lead{text-align:center;color:var(--dim);font-size:14.5px;margin:8px 0 24px}
+.auth-card form{display:flex;flex-direction:column;gap:14px}
+.field{position:relative;display:flex;align-items:center}
+.field>svg{position:absolute;left:16px;width:20px;height:20px;color:var(--faint);pointer-events:none}
+.field input{width:100%;height:54px;border-radius:12px;border:1px solid var(--line-2);background:rgba(9,4,16,.55);color:var(--text);font:inherit;font-size:15px;padding:0 48px 0 48px;outline:none;transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease}
+body.light .field input{background:#FBF8FF}
+.field input::placeholder{color:var(--faint)}
+.field input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,139,51,.12);background:rgba(9,4,16,.75)}
+body.light .field input:focus{background:#fff}
+.field .eye{position:absolute;right:8px;width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--faint);cursor:pointer}
+.field .eye:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.auth-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;margin-top:2px}
+.remember{display:inline-flex;align-items:center;gap:9px;color:var(--dim);cursor:pointer;user-select:none}
+.remember input{position:absolute;opacity:0;pointer-events:none}
+.remember .box{width:19px;height:19px;border-radius:5px;border:1px solid var(--line-2);background:rgba(9,4,16,.5);display:grid;place-items:center;transition:background-color .15s ease,border-color .15s ease}
+.remember .box svg{width:12px;height:12px;color:#241000;opacity:0;transition:opacity .15s ease}
+.remember input:checked+.box{background:var(--grad);border-color:transparent}
+.remember input:checked+.box svg{opacity:1}
+.remember input:focus-visible+.box{outline:2px solid var(--orange);outline-offset:2px}
+.auth-row a{color:var(--orange);text-decoration:none;font-weight:600}
+.auth-row a:hover{text-decoration:underline}
+.auth-card .grad-btn{width:100%;height:54px;margin-top:4px;font-size:16px;border-radius:11px;background:var(--grad);box-shadow:0 16px 40px -18px rgba(255,122,0,.75)}
+.auth-card .grad-btn[disabled]{opacity:.65;cursor:progress}
+.divider{display:flex;align-items:center;gap:14px;color:var(--faint);font-size:12.5px;margin:20px 0 16px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.socials{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.social{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;border-radius:11px;border:1px solid var(--line-2);background:rgba(9,4,16,.35);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;transition:background-color .15s ease,border-color .15s ease}
+.social:hover{border-color:var(--faint);background:rgba(255,255,255,.05)}
+body.light .social{background:#FBF8FF}
+.social svg{width:19px;height:19px}
+.auth-swap{text-align:center;color:var(--dim);font-size:14px;margin-top:22px}
+.auth-swap a{color:var(--orange);font-weight:600;text-decoration:none}
+.auth-swap a:hover{text-decoration:underline}
+.err{display:none;background:rgba(211,52,63,.12);border:1px solid rgba(211,52,63,.35);color:#FF9AA2;padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:500}
+.err.on{display:block}
+.note{display:none;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:#8FF0CE;padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:500}
+.note.on{display:block}
+.signed{display:none;text-align:center}
+.signed.on{display:block}
+.signed .who{width:56px;height:56px;border-radius:50%;background:var(--grad);color:#241000;display:grid;place-items:center;font-weight:800;font-size:22px;margin:0 auto 14px}
+.signed h3{font-size:21px;margin-bottom:6px}
+.signed p{color:var(--dim);font-size:14px;margin-bottom:18px}
+.auth-fine{text-align:center;color:var(--faint);font-size:11.5px;margin-top:16px;line-height:1.5}
+.auth-fine a{color:var(--dim)}
+.auth-credit{text-align:center;font-size:11px;color:var(--faint);margin-top:10px}
+.auth-credit b{color:var(--dim);font-weight:600}
+.auth-credit .heart{color:#FF4D6D}
+
+/* ---------- trust strip */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-2);padding:22px 0}
+.strip .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px 40px;flex-wrap:wrap}
+.strip p{color:var(--faint);font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.logos{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.logos span{font-family:"Poppins",sans-serif;font-weight:600;font-size:19px;color:var(--dim);opacity:.85}
+
+/* ---------- features */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-bottom:42px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:linear-gradient(180deg,var(--card),var(--panel));border:1px solid var(--line);border-radius:var(--r-lg);padding:26px;position:relative;overflow:hidden;transition:border-color .2s ease,transform .2s var(--ease)}
+.card:hover{border-color:rgba(255,139,51,.4);transform:translateY(-3px)}
+.card .ico{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:var(--violet-soft);color:var(--orange);margin-bottom:18px;border:1px solid rgba(139,92,246,.25)}
+.card .ico svg{width:23px;height:23px}
+.card h3{font-size:18px;font-weight:600;letter-spacing:-.01em;margin-bottom:8px}
+.card p{color:var(--dim);font-size:14.5px}
+.card .mini{margin-top:18px;border-radius:12px;background:rgba(9,4,16,.45);border:1px solid var(--line);padding:14px;font-size:12.5px;color:var(--dim)}
+body.light .card .mini{background:var(--card-2)}
+.mini .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+.mini .bar i{display:block;height:100%;background:var(--grad);border-radius:99px}
+.mini .row{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.mini .row b{color:var(--text);font-weight:600}
+.mini .caps{display:flex;gap:8px;margin-top:2px}
+.mini .caps i{flex:1;aspect-ratio:9/14;border-radius:6px;background:linear-gradient(160deg,#2A1B44,#0E0718);border:1px solid var(--line);display:grid;place-items:end center;padding-bottom:8px;font-size:9px;font-style:normal;font-weight:800;color:#FFE600}
+.mini .live{display:inline-flex;align-items:center;gap:7px;background:rgba(229,50,63,.14);border:1px solid rgba(229,50,63,.35);color:#FF8D96;font-weight:600;font-size:11px;padding:3px 9px;border-radius:999px}
+.mini .live i{width:6px;height:6px;border-radius:50%;background:#FF5A66;animation:pulse 1.4s infinite}
+.eq{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:12px}
+.eq i{flex:1;border-radius:2px;background:linear-gradient(180deg,var(--violet),var(--orange));height:calc(var(--h) * 1%);animation:eq 1.8s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.12s)}
+@keyframes eq{to{height:calc(var(--h) * .45%)}}
+.ledger{margin-top:10px;font-size:12px}
+.ledger div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);color:var(--faint)}
+.ledger div:first-child{border-top:0}
+.ledger b{color:var(--text);font-weight:600}
+
+/* ---------- steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;position:relative}
+.step .no{font-family:"Poppins";font-size:13px;font-weight:700;color:var(--orange);letter-spacing:.1em;margin-bottom:42px;display:flex;align-items:center;gap:10px}
+.step .no::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,139,51,.5),transparent)}
+.step h3{font-size:19px;margin-bottom:8px}
+.step p{color:var(--dim);font-size:14.5px}
+.step .art{position:absolute;right:20px;top:20px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--violet-soft);color:var(--violet)}
+.step .art svg{width:21px;height:21px}
+
+/* ---------- live band */
+.band{background:
+  radial-gradient(80% 120% at 15% 0%,rgba(109,40,217,.45),transparent 60%),
+  radial-gradient(60% 100% at 90% 100%,rgba(255,122,0,.22),transparent 60%),
+  var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.band .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center}
+.band h2{font-size:clamp(26px,3vw,38px);line-height:1.15;letter-spacing:-.03em}
+.band h2 span{color:var(--orange)}
+.band p{color:var(--dim);margin-top:14px;max-width:480px}
+.band ul{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:11px}
+.band li{display:flex;gap:10px;align-items:flex-start;color:var(--dim);font-size:14.5px}
+.band li svg{width:18px;height:18px;color:var(--good);margin-top:2px}
+.wavebox{background:rgba(9,4,16,.55);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+body.light .wavebox{background:#fff}
+.wavebox .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.wavebox .top b{font-size:14px}
+.wavebox .top span{font-size:12px;color:var(--faint)}
+.wavebox .big{display:flex;align-items:flex-end;gap:4px;height:120px;margin:14px 0 18px}
+.wavebox .big i{flex:1;border-radius:3px;background:linear-gradient(180deg,var(--violet),var(--orange));height:calc(var(--h) * 1%);animation:eq 1.4s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.09s)}
+.wavebox .cliprow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+.wavebox .cliprow .th{width:38px;aspect-ratio:9/16;border-radius:6px;background:linear-gradient(160deg,#3A2560,#120A1E);border:1px solid var(--line);flex:none}
+.wavebox .cliprow b{display:block;color:var(--text);font-size:13.5px}
+.wavebox .cliprow .sc{margin-left:auto;background:var(--grad);color:#241000;font-weight:700;font-size:12px;padding:3px 9px;border-radius:999px}
+
+/* ---------- pricing */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px;display:flex;flex-direction:column;position:relative}
+.plan.pop{border-color:rgba(255,139,51,.55);background:linear-gradient(180deg,rgba(255,139,51,.08),var(--card) 45%);box-shadow:0 30px 70px -40px rgba(255,122,0,.45)}
+.plan .tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--grad);color:#241000;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 13px;border-radius:999px;white-space:nowrap}
+.plan h3{font-size:18px;font-weight:600}
+.plan .desc{color:var(--dim);font-size:13.5px;margin-top:6px;min-height:42px}
+.price{display:flex;align-items:flex-end;gap:5px;margin:20px 0 4px}
+.price b{font-family:"Poppins";font-size:44px;line-height:1;font-weight:700;letter-spacing:-.04em}
+.price span{color:var(--faint);font-size:13.5px;padding-bottom:5px}
+.plan .per{color:var(--faint);font-size:12.5px;margin-bottom:20px}
+.plan ul{list-style:none;padding:0;margin:0 0 26px;display:flex;flex-direction:column;gap:11px;font-size:14px;color:var(--dim);flex:1}
+.plan li{display:flex;gap:9px;align-items:flex-start}
+.plan li svg{width:17px;height:17px;color:var(--good);margin-top:3px}
+.plan .grad-btn,.plan .ghost-btn{width:100%}
+
+/* ---------- about */
+.about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.about-img{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;box-shadow:var(--shadow)}
+.about-img img{width:100%;height:100%;object-fit:cover}
+.about-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(8,4,15,.7))}
+.about-img .tag{position:absolute;left:18px;bottom:18px;z-index:2;display:inline-flex;align-items:center;gap:8px;background:rgba(10,5,18,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);padding:8px 13px;border-radius:999px;font-size:12.5px;font-weight:600;color:#fff}
+.about-img .tag svg{width:15px;height:15px;color:var(--orange)}
+.about p.lead{color:var(--dim);margin-top:16px;font-size:15.5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px}
+.stats b{display:block;font-family:"Poppins";font-size:24px;font-weight:700;letter-spacing:-.03em;color:var(--orange)}
+.stats span{font-size:12px;color:var(--faint)}
+
+/* ---------- faq */
+.faqgrid{display:grid;grid-template-columns:.8fr 1.2fr;gap:50px;align-items:start}
+details{border-top:1px solid var(--line);padding:16px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:16px;list-style:none;display:flex;justify-content:space-between;gap:14px;color:var(--text)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--faint);font-weight:400;font-size:24px;line-height:1;transition:transform .25s var(--ease)}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--dim);margin-top:12px;font-size:15px}
+
+/* ---------- contact */
+.contact .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+.contact-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px}
+.contact-card .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.contact-card label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600;color:var(--dim);margin-bottom:12px}
+.contact-card input,.contact-card textarea{width:100%;border-radius:11px;border:1px solid var(--line-2);background:rgba(9,4,16,.5);color:var(--text);font:inherit;font-size:14.5px;padding:13px 14px;outline:none;transition:border-color .15s ease}
+body.light .contact-card input,body.light .contact-card textarea{background:#FBF8FF}
+.contact-card input:focus,.contact-card textarea:focus{border-color:var(--orange)}
+.contact-card textarea{resize:vertical;min-height:120px}
+.contact-card .grad-btn{width:100%;margin-top:6px}
+.contact-side .mail{display:inline-flex;align-items:center;gap:10px;margin-top:22px;color:var(--text);text-decoration:none;font-weight:600}
+.contact-side .mail svg{color:var(--orange)}
+.contact-side .line{display:flex;align-items:center;gap:12px;margin-top:16px;color:var(--dim);font-size:14.5px}
+.contact-side .line svg{width:18px;height:18px;color:var(--violet)}
+.sent{display:none;color:var(--good);font-size:14px;font-weight:600;margin-top:10px}
+.sent.on{display:block}
+
+/* ---------- closing */
+.closing{text-align:center;background:
+  radial-gradient(70% 120% at 50% 100%,rgba(109,40,217,.4),transparent 65%),
+  radial-gradient(50% 80% at 50% 0%,rgba(255,122,0,.12),transparent 60%),var(--bg-2);border-top:1px solid var(--line)}
+.closing h2{margin:0 auto;max-width:760px;font-size:clamp(28px,3.6vw,46px);line-height:1.1;letter-spacing:-.035em}
+.closing p{margin:14px auto 26px;max-width:560px}
+.closing .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* ---------- footer */
+footer.site{background:#07030C;color:#B3A6C6;padding:60px 0 26px;font-size:14px;border-top:1px solid rgba(255,255,255,.07)}
+footer.site .fwrap{max-width:1220px;margin:0 auto;padding:0 24px}
+footer.site .fgrid{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:34px}
+footer.site .fbrand img{height:40px;margin-bottom:16px;width:auto}
+footer.site .fbrand p{max-width:320px;line-height:1.65;color:#B3A6C6;font-size:13.5px}
+footer.site .socials-row{display:flex;gap:9px;margin-top:18px}
+footer.site .socials-row a{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.1);color:#C9BCD9;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+footer.site .socials-row a:hover{background:var(--grad);color:#241000;border-color:transparent}
+footer.site .socials-row svg{width:17px;height:17px}
+footer.site h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#fff;margin:6px 0 16px}
+footer.site ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:11px}
+footer.site ul a{color:#B3A6C6;text-decoration:none;font-size:13.5px;transition:color .15s ease}
+footer.site ul a:hover{color:var(--orange)}
+footer.site .fbottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:46px;padding-top:22px;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#8A7C9E}
+footer.site .fbottom b{color:#D9CEE8;font-weight:600}
+footer.site .fbottom .heart{color:#FF4D6D}
+
+@media (max-width:1100px){
+  .hero{grid-template-columns:1fr}
+  .hero-art{min-height:620px}
+  .hero-auth{padding:38px 24px 52px}
+  .auth-card{max-width:520px}
+  .float-clip{right:24px;top:84px}
+  .grid3{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr}
+  .plans{grid-template-columns:1fr;max-width:520px;margin-left:auto;margin-right:auto}
+  .about .wrap,.band .wrap,.contact .wrap{grid-template-columns:1fr;gap:34px}
+  .faqgrid{grid-template-columns:1fr;gap:26px}
+  footer.site .fgrid{grid-template-columns:1fr 1fr}
+  footer.site .fbrand{grid-column:1/-1}
+}
+@media (max-width:860px){
+  header.nav nav{display:none}
+  header.nav .nav-right .btn-pill,header.nav .nav-right .nav-signin{display:none}
+  .burger{display:grid}
+  .hero-art{min-height:560px}
+  .hero-copy{padding:0 24px 40px}
+  .hero-copy::before{inset:-18px -24px -40px}
+  .float-clip{display:none}
+  .hero-copy h1{font-size:clamp(32px,9vw,46px)}
+  section{padding:64px 0}
+  .grid3{grid-template-columns:1fr}
+  .contact-card .two{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+  footer.site .fgrid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .auth-card{padding:26px 20px 22px}
+  .chips .chip{height:42px;font-size:13px;padding:0 13px}
+  .socials{grid-template-columns:1fr}
+  .sec-head{margin-bottom:30px}
+  footer.site .fgrid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .reveal{opacity:1;transform:none}}
+
+/* ===== premium layer: grain, showcase reels, colour-coded edit timeline ===== */
+body::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;opacity:.028;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+header.nav{background:rgba(5,3,11,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(244,211,160,.12)}
+.nav-links a.on{color:var(--gold)}
+.demo-link{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:none;border:0;padding:0;color:var(--gold);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none}
+.demo-link:hover{text-decoration:underline}
+.demo-link svg{width:15px;height:15px}
+/* showcase */
+.showcase{padding:100px 0 96px;background:
+  radial-gradient(60% 50% at 50% 0%,rgba(139,92,246,.14),transparent 60%),
+  radial-gradient(50% 40% at 90% 90%,rgba(255,122,0,.10),transparent 60%),var(--bg)}
+.showcase .sec-head{margin-bottom:14px}
+.showcase .sub{max-width:700px}
+.reels{display:flex;justify-content:center;align-items:flex-start;gap:22px;margin-top:44px;flex-wrap:wrap}
+.reel{position:relative;width:232px;max-width:100%;aspect-ratio:9/16;border-radius:20px;overflow:hidden;border:1px solid rgba(244,211,160,.18);background:#08040F;box-shadow:0 34px 80px -34px rgba(0,0,0,.95);transition:transform .35s var(--ease),border-color .25s ease}
+.reel:nth-child(2){margin-top:28px}
+.reel:hover{transform:translateY(-6px);border-color:rgba(244,211,160,.45)}
+.reel video{width:100%;height:100%;object-fit:cover}
+.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,3,11,0) 40%,rgba(5,3,11,.86) 100%);pointer-events:none}
+.reel .reel-top{position:absolute;left:12px;top:12px;z-index:3;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#1A0D00;background:var(--grad-gold)}
+.reel.v2 .reel-top{background:linear-gradient(135deg,#C4B5FD,#8B5CF6);color:#160A2E}
+.reel.v3 .reel-top{background:linear-gradient(135deg,#FF9AB8,#FF5C8A);color:#2A0410}
+.reel .reel-bottom{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:14px 14px 16px}
+.reel .reel-bottom b{display:block;font-family:var(--display);font-size:15px;line-height:1.25;color:#fff}
+.reel .reel-bottom span{display:block;margin-top:5px;font-size:11.5px;color:var(--dim)}
+.reel .reel-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(9,4,16,.42);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff}
+.reel .reel-play svg{width:16px;height:16px;margin-left:2px}
+.showcase-note{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:28px;color:var(--faint);font-size:13px;flex-wrap:wrap;text-align:center}
+.showcase-note b{color:var(--gold);font-weight:700}
+/* colour-coded edit timeline */
+.effects{padding:96px 0;border-top:1px solid var(--line);background:linear-gradient(180deg,var(--bg-2),var(--bg))}
+.editgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.tl-card{border:1px solid var(--line);border-radius:22px;background:linear-gradient(170deg,var(--card),var(--panel));padding:22px;box-shadow:var(--shadow)}
+.tl-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;color:var(--dim);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.tl-top span{display:inline-flex;align-items:center;gap:7px}
+.tl-top i{width:7px;height:7px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 3px rgba(255,92,138,.18);animation:pulse 1.5s infinite}
+.tl-track{display:flex;gap:4px;height:64px;padding:6px;border-radius:14px;background:#08040F;border:1px solid var(--line)}
+.tl-seg{border-radius:9px;position:relative;min-width:0;overflow:hidden}
+.tl-seg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 55%);opacity:.35}
+.tl-seg.gold{background:linear-gradient(135deg,#FFC07A,#FF7A00)}
+.tl-seg.iris{background:linear-gradient(135deg,#A78BFA,#6D28D9)}
+.tl-seg.rose{background:linear-gradient(135deg,#FF8FB0,#E11D74)}
+.tl-seg.dim{background:linear-gradient(135deg,#241733,#150D24);border:1px solid var(--line)}
+.tl-rows{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+.tl-row{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--dim)}
+.tl-row b{flex:none;width:74px;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.tl-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.tl-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tl-pill.gold{color:#FFC07A;background:rgba(255,192,122,.12)}
+.tl-pill.iris{color:#B69CFF;background:rgba(139,92,246,.14)}
+.tl-pill.rose{color:#FF9AB8;background:rgba(255,92,138,.12)}
+.edit-copy h2{margin-bottom:18px}
+.edit-copy p{color:var(--dim);font-size:16px;margin-bottom:16px}
+.edit-list{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:13px}
+.edit-list li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--dim)}
+.edit-list b{color:var(--text)}
+.edit-dot{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;margin-top:1px}
+.edit-dot svg{width:13px;height:13px;color:#1A0D00}
+.edit-dot.gold{background:linear-gradient(135deg,#FFC07A,#FF7A00)}
+.edit-dot.iris{background:linear-gradient(135deg,#A78BFA,#6D28D9);color:#fff}
+.edit-dot.rose{background:linear-gradient(135deg,#FF8FB0,#E11D74)}
+@media (max-width:900px){
+  .editgrid{grid-template-columns:1fr;gap:34px}
+  .reel{width:200px}
+}
+@media (max-width:620px){
+  .hero-cta .grad-btn,.hero-cta .ghost-btn{width:100%}
+  .hero-meta{gap:12px;font-size:12px}
+  .reels{gap:14px}
+  .reel{width:168px}
+  .reel:nth-child(2){margin-top:18px}
+  .tl-row b{width:60px}
+}
+
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Aisha Studio home"><img class="lg-light" src="/brand/logo-light.svg" alt="Aisha Studio"><img class="lg-dark" src="/brand/logo.svg" alt="Aisha Studio"></a>
+    <nav aria-label="Sections">
+      <a class="on" href="#home">Home</a>
+      <a href="#showcase">Showcase</a>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-right">
+      <button class="theme-btn" id="theme" aria-label="Switch theme" title="Switch theme">
+        <svg class="sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg>
+        <svg class="moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M235.54,150.57a8,8,0,0,1,.22,7.86A104.21,104.21,0,0,1,145,216h-.4A103.87,103.87,0,0,1,41.1,112.09,104.21,104.21,0,0,1,97.57,20.24a8,8,0,0,1,10.26,10.1,88,88,0,0,0,109.9,110.3A8,8,0,0,1,235.54,150.57Z"/></svg>
+      </button>
+      <a class="nav-signin" id="navSignin" href="/login">Sign in</a>
+      <a class="btn-pill" id="navCta" href="/signup"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M256,136a8,8,0,0,1-8,8H232v16a8,8,0,0,1-16,0V144H200a8,8,0,0,1,0-16h16V112a8,8,0,0,1,16,0v16h16A8,8,0,0,1,256,136Zm-57.87,58.85a8,8,0,0,1-12.26,10.3C165.75,185.19,146.17,176,128,176s-37.75,9.19-57.87,29.15a8,8,0,0,1-12.26-10.3C72.86,179.63,98.31,168,128,168S183.14,179.63,197.87,194.85ZM128,152a36,36,0,1,0-36-36A36,36,0,0,0,128,152Zm0-56a20,20,0,1,1-20,20A20,20,0,0,1,128,96Z"/></svg>Create Account</a>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg></button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mnav">
+    <a href="#home">Home</a><a href="#showcase">Showcase</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#about">About</a><a href="#contact">Contact</a>
+    <a href="/login">Sign in</a>
+    <a href="/signup" id="mCta" style="color:var(--orange);font-weight:700">Create Account</a>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="hero-art">
+    <video class="bg" src="/brand/hero-loop.mp4" poster="/brand/hero-studio.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <div class="float-clip" aria-hidden="true"><div class="frame"><video src="/brand/demo-hype.mp4" poster="/brand/demo-hype.jpg" autoplay muted loop playsinline preload="metadata"></video><span class="badge"><svg viewBox="0 0 256 256"><path d="M239.2,97.29a16,16,0,0,0-13.55-10.87L180.9,82.4l-20.23-40A16,16,0,0,0,145.9,34h-.06a16,16,0,0,0-14.76,8.38l-20.23,40L66.1,86.42A16,16,0,0,0,54.2,114.1l34.2,34.07L80.48,193a16,16,0,0,0,15.77,18.66,16,16,0,0,0,7.55-1.9L140,187.9l36.2,21.86a16,16,0,0,0,23.31-17.16L191.43,148l34.2-34.07A16,16,0,0,0,239.2,97.29Z"/></svg>AI picked</span></div></div>
+    <div class="hero-copy">
+      <span class="eyebrow"><i></i>Aisha Studio · the AI clip house</span>
+      <h1>Aisha turns<br>long streams into <em>gold.</em></h1>
+      <p><b>Aisha Studio</b> listens to every minute of your stream, finds the moments worth replaying, and hands you captioned vertical clips — while you are still live.</p>
+      <div class="hero-cta">
+        <a class="grad-btn" href="/signup">Create free account
+          <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>
+        </a>
+        <a class="ghost-btn" href="#showcase">
+          <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg>
+          Watch it work
+        </a>
+      </div>
+      <div class="hero-meta">
+        <span><span class="livepulse"></span>Live clipping</span>
+        <span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Captions in 30+ languages</span>
+        <span><img src="/brand/gemini-mark.svg" alt="">Gemini inside</span>
+        <span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,50.28,30.77,94.05,78,112.68a8,8,0,0,0,5.9,0C163.23,206.05,194,162.28,194,112V56A16,16,0,0,0,208,40Zm-8,72c0,44.3-26.54,82.85-66,99.36C94.54,194.85,68,156.3,68,112V56H200Z"/></svg>Your key, your storage</span>
+      </div>
+      <button class="demo-link" id="guestBtn" type="button" hidden>Try the studio without an account →</button>
+    </div>
+  </div>
+
+  <aside class="hero-auth" id="signin">
+    <div class="auth-card">
+      <div class="auth-brand"><img class="lg-light" src="/brand/logo-light.svg" alt="Aisha Studio"><img class="lg-dark" src="/brand/logo.svg" alt="Aisha Studio"></div>
+      <div id="cardMain">
+        <h2 id="authTitle">Welcome Back!</h2>
+        <p class="lead" id="authLead">Sign in to continue your creative journey</p>
+        <form id="loginForm" novalidate>
+          <div class="err" id="err" role="alert"></div>
+          <div class="note" id="note"></div>
+          <label class="field">
+            <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48Zm-96,85.15L52.57,64H203.43ZM98.71,128,40,181.81V74.19Zm11.84,10.85,12,11.05a8,8,0,0,0,10.82,0l12-11.05,58,53.15H52.57ZM157.29,128,216,74.18V181.82Z"/></svg>
+            <input id="email" type="email" name="email" autocomplete="email" placeholder="Enter your email address" required aria-label="Email address">
+          </label>
+          <label class="field">
+            <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96Zm88,136H72V96H184ZM128,144a12,12,0,1,1-12,12A12,12,0,0,1,128,144Z"/></svg>
+            <input id="password" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required aria-label="Password">
+            <button type="button" class="eye" id="eye" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg>
+            </button>
+          </label>
+          <div class="auth-row">
+            <label class="remember"><input type="checkbox" id="remember" checked><span class="box"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg></span>Remember me</label>
+            <a href="/reset">Forgot password?</a>
+          </div>
+          <button class="grad-btn" id="go" type="submit">
+            <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>
+            Sign In
+          </button>
+        </form>
+        <div class="divider">or continue with</div>
+        <div class="socials">
+          <a class="social" id="googleBtn" href="/auth/google/start" hidden>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.6 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.7 24c0-1.6.3-3.2.8-4.6l-7.9-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>
+            Google
+          </a>
+          <button class="social" id="githubBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+            GitHub
+          </button>
+        </div>
+        <p class="auth-swap">Don't have an account? <a href="/signup">Create Account</a></p>
+        <p class="auth-fine">By signing in you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+        <p class="auth-credit">Designed &amp; Developed by <span class="heart">❤</span> <b>Sanjeev Kumar</b></p>
+      </div>
+      <div class="signed" id="signed">
+        <div class="who" id="who">A</div>
+        <h3>You're signed in</h3>
+        <p id="signedMail">Aisha Studio is ready.</p>
+        <a class="grad-btn" href="/app" style="width:100%">Open the studio
+          <svg viewBox="0 0 256 256"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<section class="showcase" id="showcase"><div class="wrap">
+  <div class="sec-head reveal">
+    <div><span class="kicker">Live clipping, in motion</span><h2 class="sec">The clip is ready <em>before the stream ends.</em></h2></div>
+    <p class="sub" style="margin:0">Aisha watches the loudness, the chat and the transcript together. These are real clips, playing on loop — no sign-up needed to watch.</p>
+  </div>
+  <div class="reels">
+    <div class="reel reveal"><span class="reel-top">Hook · 00:12</span><video src="/brand/demo-hype.mp4" poster="/brand/demo-hype.jpg" autoplay muted loop playsinline preload="metadata"></video><span class="reel-play"><svg viewBox="0 0 256 256"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg></span><div class="reel-bottom"><b>"Wait for it…"</b><span>Hype captions · scored 94</span></div></div>
+    <div class="reel v2 reveal" style="--d:.08s"><span class="reel-top">Peak · 00:48</span><video src="/brand/demo-bounce.mp4" poster="/brand/demo-bounce.jpg" autoplay muted loop playsinline preload="metadata"></video><span class="reel-play"><svg viewBox="0 0 256 256"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg></span><div class="reel-bottom"><b>"That reaction though"</b><span>Bounce captions · scored 91</span></div></div>
+    <div class="reel v3 reveal" style="--d:.16s"><span class="reel-top">Payoff · 01:20</span><video src="/brand/demo-clean.mp4" poster="/brand/demo-clean.jpg" autoplay muted loop playsinline preload="metadata"></video><span class="reel-play"><svg viewBox="0 0 256 256"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg></span><div class="reel-bottom"><b>"We broke the record"</b><span>Clean captions · scored 88</span></div></div>
+  </div>
+  <p class="showcase-note"><b>18 clips</b> from one 3-hour stream · <b>4 minutes</b> to your first clip · edited, captioned and ready to post</p>
+</div></section>
+
+<section class="effects" id="effects"><div class="wrap">
+  <div class="editgrid">
+    <div class="reveal">
+      <span class="kicker">Editing, with intention</span>
+      <h2 class="sec">Every cut has a <em>colour.</em> Every colour has a job.</h2>
+      <p>Aisha does not just chop a video. It marks the story: the hook that stops the scroll, the context that keeps it honest, and the payoff that earns the share. You see all three on the timeline before you touch a single frame.</p>
+      <ul class="edit-list">
+        <li><span class="edit-dot gold"><svg viewBox="0 0 256 256"><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17Z"/></svg></span><span><b>Gold = the hook.</b> The first two seconds, picked for curiosity and energy.</span></li>
+        <li><span class="edit-dot iris"><svg viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm0-112a24,24,0,1,0,24,24A24,24,0,0,0,128,104Z"/></svg></span><span><b>Iris = the context.</b> Just enough setup so a new viewer is never lost.</span></li>
+        <li><span class="edit-dot rose"><svg viewBox="0 0 256 256"><path d="M232,72H40a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V88A16,16,0,0,0,232,72Zm0,136H40V88H216Z"/></svg></span><span><b>Rose = the cut.</b> A clean exit at the exact beat, so the loop feels intentional.</span></li>
+      </ul>
+    </div>
+    <div class="tl-card reveal" style="--d:.1s">
+      <div class="tl-top"><span><i></i>AI timeline · stream 02:14:38</span><span>3 clips</span></div>
+      <div class="tl-track" aria-hidden="true">
+        <div class="tl-seg dim" style="flex:1"></div>
+        <div class="tl-seg gold" style="flex:1.7"></div>
+        <div class="tl-seg iris" style="flex:2.4"></div>
+        <div class="tl-seg rose" style="flex:1.3"></div>
+        <div class="tl-seg dim" style="flex:1.4"></div>
+        <div class="tl-seg gold" style="flex:1.1"></div>
+        <div class="tl-seg dim" style="flex:1.8"></div>
+        <div class="tl-seg iris" style="flex:2.1"></div>
+        <div class="tl-seg rose" style="flex:1.2"></div>
+        <div class="tl-seg dim" style="flex:2.6"></div>
+      </div>
+      <div class="tl-rows">
+        <div class="tl-row"><b>Clip 01</b><span class="tl-pill gold">Hook 0:00-0:02</span><span class="tl-pill iris">Context 0:02-0:11</span><span class="tl-pill rose">Cut 0:11</span></div>
+        <div class="tl-row"><b>Clip 02</b><span class="tl-pill gold">Hook 1:14:08</span><span class="tl-pill iris">Build 1:14:10</span><span class="tl-pill rose">Cut 1:14:29</span></div>
+        <div class="tl-row"><b>Clip 03</b><span class="tl-pill gold">Hook 1:52:41</span><span class="tl-pill iris">Payoff 1:52:44</span><span class="tl-pill rose">Cut 1:53:02</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<div class="strip"><div class="wrap">
+  <p>Clips from</p>
+  <div class="logos"><span>YouTube</span><span>Twitch</span><span>Kick</span><span>Uploads</span></div>
+  <p>Posts to</p>
+  <div class="logos"><span>Shorts</span><span>Reels</span><span>TikTok</span></div>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <div class="sec-head reveal">
+    <div><span class="kicker">Features</span><h2 class="sec">The parts of editing <em>that eat your week.</em></h2></div>
+    <p class="sub" style="margin:0">Everything between "I recorded a stream" and "it's live on Shorts" — done for you, in one place.</p>
+  </div>
+  <div class="grid3">
+    <div class="card reveal">
+      <div class="ico"><svg viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,88h80v80H40Zm96-16V56h32V72Zm-16,0H88V56h32Zm0,112v16H88V184Zm16,0h32v16H136Zm0-16V88h80v80Zm80-96H184V56h32ZM72,56V72H40V56ZM40,184H72v16H40Zm176,16H184V184h32v16Z"/></svg></div>
+      <h3>Two AI judges, one decision</h3>
+      <p>One AI reads only what was said. Another hears how loud the reaction got and how busy chat was. A clip is made only when both agree — so you get moments, not filler.</p>
+      <div class="mini"><div class="row"><span>Words judge</span><b>92 / 100</b></div><div class="bar"><i style="width:92%"></i></div><div class="row" style="margin-top:12px"><span>Reaction judge</span><b>87 / 100</b></div><div class="bar"><i style="width:87%"></i></div></div>
+    </div>
+    <div class="card reveal" style="--d:.06s">
+      <div class="ico"><svg viewBox="0 0 256 256"><path d="M200,48H48A16,16,0,0,0,32,64V192a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V64A16,16,0,0,0,200,48Zm0,144H48V64H200ZM64,96h72a8,8,0,0,1,0,16H64a8,8,0,0,1,0-16Zm0,32h104a8,8,0,0,1,0,16H64a8,8,0,0,1,0-16Zm0,32h56a8,8,0,0,1,0,16H64a8,8,0,0,1,0-16Z"/></svg></div>
+      <h3>Word-by-word captions</h3>
+      <p>Captions are burned into every clip, with the key words highlighted and a hook line on top. Pick Bounce, Hype or Clean once and every clip follows it.</p>
+      <div class="mini"><div class="caps"><i style="background:linear-gradient(160deg,#4C1D95,#1E0B36)">BOUNCE</i><i style="background:linear-gradient(160deg,#7C2D12,#2A0E04)">HYPE</i><i style="background:linear-gradient(160deg,#1E3A8A,#0B1026)">CLEAN</i></div></div>
+    </div>
+    <div class="card reveal" style="--d:.12s">
+      <div class="ico"><svg viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm12-88a12,12,0,1,1-12-12A12,12,0,0,1,140,128Z"/></svg></div>
+      <h3>Clips while they're still live</h3>
+      <p>Add a streamer's channel once. Aisha Studio records when they go live, checks the last stretch as often as every minute and has clips ready before the stream ends.</p>
+      <div class="mini"><span class="live"><i></i>Live</span><div class="eq"><i style="--i:0;--h:40"></i><i style="--i:1;--h:72"></i><i style="--i:2;--h:33"></i><i style="--i:3;--h:88"></i><i style="--i:4;--h:48"></i><i style="--i:5;--h:95"></i><i style="--i:6;--h:56"></i><i style="--i:7;--h:78"></i><i style="--i:8;--h:36"></i><i style="--i:9;--h:90"></i><i style="--i:10;--h:62"></i><i style="--i:11;--h:44"></i><i style="--i:12;--h:84"></i><i style="--i:13;--h:52"></i><i style="--i:14;--h:70"></i><i style="--i:15;--h:38"></i></div></div>
+    </div>
+    <div class="card reveal">
+      <div class="ico"><svg viewBox="0 0 256 256"><path d="M168,152a40,40,0,1,1,40,40A40,40,0,0,1,168,152Zm16,0a24,24,0,1,0,24-24A24,24,0,0,0,184,152ZM40,192a24,24,0,1,0,24,24A24,24,0,0,0,40,192Zm152-96a40,40,0,1,1,40,40A40,40,0,0,1,192,96Zm16,0a24,24,0,1,0,24-24A24,24,0,0,0,208,96ZM40,152a40,40,0,1,1,40,40A40,40,0,0,1,40,152Z"/></svg></div>
+      <h3>Every platform, both directions</h3>
+      <p>Bring links from YouTube, Twitch or Kick, or upload your own file. Then post finished clips straight to YouTube Shorts, Instagram Reels and TikTok.</p>
+      <div class="mini"><div class="ledger"><div><span class="logos" style="gap:12px"><span style="font-size:13px">YouTube</span><span style="font-size:13px">Twitch</span><span style="font-size:13px">Kick</span></span></div><div><span>Connected</span><b>4 accounts</b></div><div><span>Queued posts</span><b>12 clips</b></div></div></div>
+    </div>
+    <div class="card reveal" style="--d:.06s">
+      <div class="ico"><svg viewBox="0 0 256 256"><path d="M128,88a40,40,0,1,0,40,40A40,40,0,0,0,128,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,152Zm73.71,7.14a80,80,0,0,1-14.08,22.2,8,8,0,0,1-11.92-10.67,63.95,63.95,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67,80.08,80.08,0,0,1,14.08,84.47ZM69,103.09a64,64,0,0,0,11.26,67.58,8,8,0,0,1-11.92,10.67,79.93,79.93,0,0,1,0-106.67A8,8,0,1,1,80.29,85.34,63.77,63.77,0,0,0,69,103.09ZM248,128a119.58,119.58,0,0,1-34.29,84,8,8,0,1,1-11.42-11.2,103.9,103.9,0,0,0,0-145.56A8,8,0,1,1,213.71,44,119.58,119.58,0,0,1,248,128ZM53.71,200.78A8,8,0,1,1,42.29,212a119.87,119.87,0,0,1,0-168,8,8,0,1,1,11.42,11.2,103.9,103.9,0,0,0,0,145.56Z"/></svg></div>
+      <h3>A workspace per creator</h3>
+      <p>Channels, caption style, clip length, posting rules and an activity log for every creator you clip. One studio takes care of all of them.</p>
+      <div class="mini"><div class="ledger"><div><span style="display:flex;align-items:center;gap:8px"><span style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#FF8B33)"></span>Creator A</span><b>18 clips</b></div><div><span style="display:flex;align-items:center;gap:8px"><span style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#FF8B33,#8B5CF6)"></span>Creator B</span><b>24 clips</b></div><div><span style="display:flex;align-items:center;gap:8px"><span style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#6D28D9,#FF9A3D)"></span>Creator C</span><b>11 clips</b></div></div></div>
+    </div>
+    <div class="card reveal" style="--d:.12s">
+      <div class="ico"><svg viewBox="0 0 256 256"><path d="M157.73,113.13A8,8,0,0,1,159.82,102L227.48,55.7a8,8,0,0,1,9,13.21l-67.67,46.3a7.92,7.92,0,0,1-4.51,1.4A8,8,0,0,1,157.73,113.13Zm80.87,85.09a8,8,0,0,1-11.12,2.08L136,137.7,93.49,166.78a36,36,0,1,1-9-13.19L121.83,128,84.44,102.41a35.86,35.86,0,1,1,9-13.19l143,97.87A8,8,0,0,1,238.6,198.22ZM80,180a20,20,0,1,0-5.86,14.14A19.85,19.85,0,0,0,80,180ZM74.14,90.13a20,20,0,1,0-28.28,0A19.85,19.85,0,0,0,74.14,90.13Z"/></svg></div>
+      <h3>A timeline that feels like VN</h3>
+      <p>Open any clip in the Edit Studio: colour-coded cut markers, eight looks, voice effects and gold on-screen text. The preview plays while you edit, and Gemini can plan the whole cut in one press.</p>
+      <div class="mini"><div style="display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;gap:3px;height:9px"><span style="flex:2;border-radius:3px;background:linear-gradient(90deg,#FFB067,#FF7A18)"></span><span style="flex:1;border-radius:3px;background:linear-gradient(90deg,#FF9DBB,#FF5C8A)"></span><span style="flex:1.4;border-radius:3px;background:linear-gradient(90deg,#B79BFF,#7C5CF0)"></span></div>
+        <div style="display:flex;gap:3px;height:9px"><span style="flex:1;border-radius:3px;background:rgba(244,211,160,.55)"></span><span style="flex:2.2;border-radius:3px;background:rgba(244,211,160,.22)"></span><span style="flex:.8;border-radius:3px;background:rgba(255,92,138,.5)"></span></div>
+        <div style="display:flex;gap:3px;height:9px"><span style="flex:3;border-radius:3px;background:linear-gradient(90deg,#F4D3A0,#C79A5D)"></span><span style="flex:1;border-radius:3px;background:rgba(244,211,160,.3)"></span></div>
+      </div></div>
+    </div>
+    <div class="card reveal" style="--d:.12s">
+      <div class="ico"><svg viewBox="0 0 256 256"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,50.28,30.77,94.05,78,112.68a8,8,0,0,0,5.9,0C163.23,206.05,194,162.28,194,112V56A16,16,0,0,0,208,40Zm-8,72c0,44.3-26.54,82.85-66,99.36C94.54,194.85,68,156.3,68,112V56H200Zm-65.34,30.34a8,8,0,0,1-11.32,0l-16-16a8,8,0,0,1,11.32-11.32L128,124.69l9.66-9.66a8,8,0,0,1,11.32,11.32Z"/></svg></div>
+      <h3>Your key. Your data.</h3>
+      <p>Add your own API key for Gemini, OpenAI, Grok, Claude or a local model. Speech is transcribed on your machine and your videos and clips stay there.</p>
+      <div class="mini"><div class="ledger"><div><span>AI provider</span><b>Your key</b></div><div><span>Transcripts</span><b>Local</b></div><div><span>Videos</span><b>Your storage</b></div></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="how" style="padding-top:0"><div class="wrap">
+  <div class="sec-head reveal"><div><span class="kicker">How it works</span><h2 class="sec">Three steps from a stream <em>to a folder of clips.</em></h2></div></div>
+  <div class="steps">
+    <div class="step reveal"><span class="art"><svg viewBox="0 0 256 256"><path d="M165.66,90.34a8,8,0,0,1,0,11.32l-64,64a8,8,0,0,1-11.32-11.32l64-64A8,8,0,0,1,165.66,90.34ZM215.6,40.4a56,56,0,0,0-79.2,0L106.34,70.45a8,8,0,0,0,11.32,11.32l30.06-30a40,40,0,0,1,56.57,56.56l-30.07,30.06a8,8,0,0,0,11.31,11.32L215.6,119.6a56,56,0,0,0,0-79.2ZM138.34,174.22l-30.06,30.06a40,40,0,1,1-56.56-56.57l30.05-30.05a8,8,0,0,0-11.32-11.32L40.4,136.4a56,56,0,0,0,79.2,79.2l30.06-30.07a8,8,0,0,0-11.32-11.31Z"/></svg></span><div class="no">STEP 01</div><h3>Paste a link or upload</h3><p>Drop in a YouTube, Twitch or Kick link, or upload a video file. For live streams, add the streamer's channel once and Aisha Studio records when they go live.</p></div>
+    <div class="step reveal" style="--d:.07s"><span class="art"><svg viewBox="0 0 256 256"><path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17Z"/></svg></span><div class="no">STEP 02</div><h3>The AI finds the moments</h3><p>The recording is transcribed, the strongest moments are picked and scored, and each one is cut into a vertical clip with captions timed to the voice.</p></div>
+    <div class="step reveal" style="--d:.14s"><span class="art"><svg viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg></span><div class="no">STEP 03</div><h3>Download, post or keep editing</h3><p>Every clip arrives captioned, scored, and with a hook, title, description and hashtags. Trim it, change the style, download it or queue it to post.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="live"><div class="wrap">
+  <div class="reveal">
+    <span class="kicker">Live clipping</span>
+    <h2>Your best moment is live right now. <span>So is the clip.</span></h2>
+    <p>Aisha Studio watches the stream while it happens — loudness, chat and the transcript together. Clips are captioned and ranked before the streamer even says goodbye.</p>
+    <ul>
+      <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Records by itself when a creator goes live</li>
+      <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Checks the last stretch as often as every minute</li>
+      <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Clips ready while the stream is still going</li>
+    </ul>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px"><a class="grad-btn" href="/signup">Start clipping free</a><a class="ghost-btn" href="#pricing">See plans</a></div>
+  </div>
+  <div class="wavebox reveal" style="--d:.1s" aria-hidden="true">
+    <div class="top"><b><span class="live" style="margin-right:8px"><i></i>LIVE</span>Recording · Creator A</b><span>01:42:18</span></div>
+    <div class="big"><i style="--i:0;--h:38"></i><i style="--i:1;--h:66"></i><i style="--i:2;--h:44"></i><i style="--i:3;--h:82"></i><i style="--i:4;--h:55"></i><i style="--i:5;--h:93"></i><i style="--i:6;--h:48"></i><i style="--i:7;--h:72"></i><i style="--i:8;--h:36"></i><i style="--i:9;--h:88"></i><i style="--i:10;--h:60"></i><i style="--i:11;--h:42"></i><i style="--i:12;--h:78"></i><i style="--i:13;--h:52"></i><i style="--i:14;--h:68"></i><i style="--i:15;--h:34"></i><i style="--i:16;--h:90"></i><i style="--i:17;--h:58"></i><i style="--i:18;--h:46"></i><i style="--i:19;--h:76"></i></div>
+    <div class="cliprow"><span class="th"></span><span><b>"I can't believe that worked"</b>Hook + word captions</span><span class="sc">94</span></div>
+    <div class="cliprow"><span class="th"></span><span><b>"Wait, watch this again"</b>Hype style · 0:38</span><span class="sc">91</span></div>
+    <div class="cliprow"><span class="th"></span><span><b>"We broke the record"</b>Clean style · 0:26</span><span class="sc">88</span></div>
+  </div>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+  <div class="sec-head reveal"><div><span class="kicker">Pricing</span><h2 class="sec">Start free. <em>Scale when you go viral.</em></h2></div><p class="sub" style="margin:0">No credit card to start. Cancel anytime. Every plan includes all three caption styles.</p></div>
+  <div class="plans">
+    <div class="plan reveal">
+      <h3>Starter</h3><p class="desc">For trying Aisha Studio on your own videos and streams.</p>
+      <div class="price"><b>$0</b><span>/ month</span></div><div class="per">Free forever</div>
+      <ul>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>30 clips a month</li>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>Uploads and video links</li>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>All caption styles</li>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>1080 × 1920 downloads</li>
+      </ul>
+      <a class="ghost-btn" href="/signup">Start free</a>
+    </div>
+    <div class="plan pop reveal" style="--d:.07s">
+      <span class="tag">Most popular</span>
+      <h3>Creator</h3><p class="desc">For streamers and clippers who post every day.</p>
+      <div class="price"><b>$19</b><span>/ month</span></div><div class="per">7-day free trial</div>
+      <ul>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>Unlimited clips</li>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>Live clipping while streams run</li>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>Auto-post to Shorts &amp; Reels</li>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>3 creator workspaces</li>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>Priority rendering</li>
+      </ul>
+      <a class="grad-btn" href="/signup">Start 7-day trial</a>
+    </div>
+    <div class="plan reveal" style="--d:.14s">
+      <h3>Studio</h3><p class="desc">For agencies running many creators at once.</p>
+      <div class="price"><b>$49</b><span>/ month</span></div><div class="per">Billed monthly</div>
+      <ul>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>Everything in Creator</li>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>Unlimited workspaces</li>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>Team seats</li>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>Shared brand presets</li>
+        <li><svg viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>Dedicated support</li>
+      </ul>
+      <a class="ghost-btn" href="/signup">Talk to us</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="about" id="about" style="padding-top:0"><div class="wrap">
+  <div class="about-img reveal"><img src="/brand/hero-studio.jpg" alt="A recording studio lit in purple and orange"><span class="tag"><svg viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm0-144a56,56,0,1,0,56,56A56.06,56.06,0,0,0,128,72Zm0,96a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"/></svg>Built in a real studio, for real creators</span></div>
+  <div class="reveal" style="--d:.08s">
+    <span class="kicker">About</span>
+    <h2 class="sec">Made for creators who'd rather <em>create than scrub timelines.</em></h2>
+    <p class="lead">Aisha Studio started with a simple frustration: the best moment of a four-hour stream is somewhere in the VOD, and finding it is the job nobody wants. So we built a studio that watches with you, picks the moments, writes the hooks and cuts the clips — while the stream is still live.</p>
+    <p class="lead">It runs on your own AI key, your own storage and your own rules. No black boxes: you can see every AI call, every token and every clip it made.</p>
+    <div class="stats">
+      <div><b>2</b><span>AI judges per clip</span></div>
+      <div><b>3</b><span>caption styles</span></div>
+      <div><b>9:16</b><span>vertical, 1080×1920</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap faqgrid">
+  <div class="reveal"><span class="kicker">FAQ</span><h2 class="sec">Got any <em>questions left?</em></h2><p class="sub">The things people ask before their first stream goes through Aisha Studio.</p></div>
+  <div class="reveal" style="--d:.06s">
+    <details open><summary>Is Aisha Studio free?</summary><p>Yes. The Starter plan is free forever, including 30 clips a month and every caption style. Creator and Studio add live clipping, unlimited clips, workspaces and auto-posting.</p></details>
+    <details><summary>Which AI does it use?</summary><p>Yours. Add an API key for Gemini, OpenAI, Grok, Claude, OpenRouter or point it at a local model. Whatever the AI costs is between you and that provider — Aisha Studio adds nothing on top.</p></details>
+    <details><summary>What happens without an AI key?</summary><p>Aisha Studio still makes clips, picking the loudest moments that contain speech. Add a key and the AI chooses the moments and writes the hooks and titles.</p></details>
+    <details><summary>Which videos work best?</summary><p>Anything with people talking and reacting: live streams, gaming VODs, podcasts, interviews. Links can be from YouTube, Twitch or Kick, or you can upload a video file.</p></details>
+    <details><summary>How long are the clips?</summary><p>Vertical 9:16, the shape Shorts, Reels and TikTok use. They run 15 to 60 seconds by default and you can set your own range, caption style and layout.</p></details>
+    <details><summary>Can I change a clip afterwards?</summary><p>Yes. Open any clip to trim the start and end, rewrite the hook and title, switch caption style and re-make it — then download or schedule it.</p></details>
+  </div>
+</div></section>
+
+<section class="contact" id="contact" style="padding-top:0"><div class="wrap">
+  <div class="contact-side reveal">
+    <span class="kicker">Contact</span>
+    <h2 class="sec">Let's make <em>something loud.</em></h2>
+    <p class="sub">Questions about plans, live clipping, or running Aisha Studio on your own server? Send a message and we'll get back within one working day.</p>
+    <a class="mail" href="mailto:hello@aisha.studio"><svg viewBox="0 0 256 256"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48Zm-96,85.15L52.57,64H203.43ZM98.71,128,40,181.81V74.19Zm11.84,10.85,12,11.05a8,8,0,0,0,10.82,0l12-11.05,58,53.15H52.57ZM157.29,128,216,74.18V181.82Z"/></svg>hello@aisha.studio</a>
+    <div class="line"><svg viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm12-88a12,12,0,1,1-12-12A12,12,0,0,1,140,128Z"/></svg>Replies Monday to Saturday, 10:00–19:00 IST</div>
+    <div class="line"><svg viewBox="0 0 256 256"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,50.28,30.77,94.05,78,112.68a8,8,0,0,0,5.9,0C163.23,206.05,194,162.28,194,112V56A16,16,0,0,0,208,40Zm-8,72c0,44.3-26.54,82.85-66,99.36C94.54,194.85,68,156.3,68,112V56H200Z"/></svg>Your videos and clips never leave your server</div>
+  </div>
+  <form class="contact-card reveal" id="contactForm" style="--d:.06s" novalidate>
+    <div class="two">
+      <label>Your name<input id="cname" placeholder="Your name" autocomplete="name"></label>
+      <label>Email<input id="cmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
+    </div>
+    <label>Subject<input id="csub" placeholder="What is this about?"></label>
+    <label>Message<textarea id="cmsg" placeholder="Tell us a little about what you need..."></textarea></label>
+    <button class="grad-btn" type="submit">Send message <svg viewBox="0 0 256 256"><path d="M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z"/></svg></button>
+    <p class="sent" id="sent">Thanks! Your message is ready — we'll reply to the email you gave.</p>
+  </form>
+</div></section>
+
+<section class="closing"><div class="wrap">
+  <h2 class="reveal">Your last stream is a week of clips.</h2>
+  <p class="sub reveal" style="text-align:center">Paste the link and see what the AI picks. Start free — no credit card, no watermark.</p>
+  <div class="cta reveal"><a class="grad-btn" href="/signup">Create free account</a><a class="ghost-btn" href="/login">Sign in</a></div>
+</div></section>
+</main>
+
+<footer class="site"><div class="fwrap">
+  <div class="fgrid">
+    <div class="fbrand"><a href="/" aria-label="Aisha Studio home"><img src="/brand/logo-light.svg" alt="Aisha Studio"></a>
+      <p>AI clipping for Twitch, Kick and YouTube streams. Captioned vertical clips while the stream is still live.</p>
+      <div class="socials-row">
+        <a href="#" aria-label="YouTube"><svg viewBox="0 0 256 256"><path d="M234.33,69.52a24,24,0,0,0-14.49-16.4C185.56,39.88,131,40,128,40s-57.56-.12-91.84,13.12a24,24,0,0,0-14.49,16.4C19.08,79.5,16,97.74,16,128s3.08,48.5,5.67,58.48a24,24,0,0,0,14.49,16.41C69,215.56,120.4,216,127.34,216h1.32c6.94,0,58.35-.44,91.18-13.11a24,24,0,0,0,14.49-16.41c2.59-10,5.67-28.22,5.67-58.48S236.92,79.5,234.33,69.52ZM105.46,160V96l48,32Z"/></svg></a>
+        <a href="#" aria-label="Discord"><svg viewBox="0 0 24 24"><path d="M20.3 4.5A19.8 19.8 0 0 0 15.4 3l-.2.5a18.6 18.6 0 0 0-6.3 0L8.6 3A20 20 0 0 0 3.7 4.5C.6 9.1-.3 13.7.2 18.2A20 20 0 0 0 6.2 21l1.3-2.1a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4a13 13 0 0 1-2 1L17.8 21a20 20 0 0 0 6-2.8c.6-5.1-.6-9.7-3.5-13.7ZM8.3 15.2c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg></a>
+        <a href="#" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg></a>
+        <a href="#" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="M22.1 3.2 2.9 10.6c-1.3.5-1.3 1.2-.2 1.5l4.9 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.4c.3-1.3-.5-1.9-1-1.4ZM7.9 13.6l9.4-5.9c.4-.3.8-.1.5.2l-7.7 7-.3 3.1-1.9-4.4Z"/></svg></a>
+        <a href="#" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.9 1.2h3.7l-8 9.2 9.4 12.4h-7.3l-5.7-7.5-6.6 7.5H.7l8.6-9.8L.2 1.2h7.5l5.2 6.9 6-6.9Zm-1.3 19.4h2L6.5 3.3h-2l13.1 17.3Z"/></svg></a>
+      </div>
+    </div>
+    <div><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="#live">Live clipping</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li><li><a href="/signup">Create account</a></li></ul></div>
+    <div><h4>Company</h4><ul><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li><li><a href="/login">Sign in</a></li><li><a href="/reset">Reset password</a></li></ul></div>
+    <div><h4>Legal</h4><ul><li><a href="/terms">Terms of Service</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/acceptable-use">Acceptable Use</a></li><li><a href="/data-deletion">Data deletion</a></li></ul></div>
+  </div>
+  <div class="fbottom"><span>© <span id="year"></span> <b>Aisha Studio</b>. All rights reserved.</span><span>Designed &amp; Developed by <span class="heart">❤</span> <b>Sanjeev Kumar</b></span></div>
+</div></footer>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+const navEl = document.getElementById("nav");
+addEventListener("scroll", () => navEl.classList.toggle("stuck", scrollY > 4), {passive:true});
+const burger = document.getElementById("burger"), mnav = document.getElementById("mnav");
+burger.addEventListener("click", () => { const open = mnav.classList.toggle("open"); burger.setAttribute("aria-expanded", String(open)); });
+mnav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => mnav.classList.remove("open")));
+// theme
+const themeBtn = document.getElementById("theme");
+const saved = localStorage.getItem("aisha-theme");
+if (saved === "light") document.body.classList.add("light");
+themeBtn.addEventListener("click", () => {
+  const light = document.body.classList.toggle("light");
+  localStorage.setItem("aisha-theme", light ? "light" : "dark");
+});
+// reveal on scroll
+const waiting = [...document.querySelectorAll(".reveal")];
+function check(){
+  const h = innerHeight || document.documentElement.clientHeight;
+  for (let i = waiting.length - 1; i >= 0; i--) {
+    if (waiting[i].getBoundingClientRect().top < h * .92) { waiting[i].classList.add("in"); waiting.splice(i,1); }
+  }
+}
+addEventListener("scroll", check, {passive:true}); addEventListener("resize", check); addEventListener("load", check);
+setInterval(check, 400); check();
+// password eye
+const eye = document.getElementById("eye"), pw = document.getElementById("password");
+eye.addEventListener("click", () => {
+  const show = pw.type === "password";
+  pw.type = show ? "text" : "password";
+  eye.setAttribute("aria-pressed", String(show));
+  eye.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  pw.focus();
+});
+// login
+const $ = id => document.getElementById(id);
+const showErr = m => { $("err").textContent = m; $("err").classList.add("on"); };
+const showNote = m => { $("note").textContent = m; $("note").classList.add("on"); };
+const params = new URLSearchParams(location.search);
+if (params.get("confirm")) showErr("Confirm your email first. Sign in and we'll send a new link.");
+if (params.get("verified")) showNote("Email confirmed. Sign in to start clipping.");
+if (params.get("error") === "google") showErr("Google sign-in didn't finish. Try again, or use your email.");
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("err").classList.remove("on");
+  const email = $("email").value.trim(), password = $("password").value;
+  if (!email || !password) return showErr("Enter your email and password.");
+  $("go").disabled = true;
+  try {
+    const r = await fetch("/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email, password, remember:$("remember").checked})});
+    const d = await r.json().catch(() => ({}));
+    if (d.confirm) { $("authTitle").textContent = "Confirm your email"; $("authLead").textContent = "We sent a link to " + (d.email || email) + ". Open it, then sign in again."; $("loginForm").hidden = true; return; }
+    if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Something went wrong. Try again.");
+    location.href = "/app";
+  } catch (err) { showErr(err.message); $("go").disabled = false; }
+});
+$("githubBtn").addEventListener("click", () => showErr("GitHub sign-in is coming soon. Use Google or your email for now."));
+// already signed in?
+fetch("/api/auth/me").then(r => r.ok ? r.json() : null).then(d => {
+  if (!d || !d.user) return;
+  const u = d.user;
+  const cta = $("navCta");
+  if (cta) { cta.href = "/app"; cta.innerHTML = "Open Studio"; }
+  if ($("mCta")) { $("mCta").href = "/app"; $("mCta").textContent = "Open Studio"; }
+  const si = $("navSignin"); if (si) si.remove();
+  $("cardMain").hidden = true; $("signed").classList.add("on");
+  $("who").textContent = (u.name || u.email || "A").trim().charAt(0).toUpperCase();
+  $("signedMail").textContent = u.email || "Aisha Studio is ready.";
+}).catch(() => {});
+fetch("/api/public").then(r => r.json()).then(p => {
+  if (p && p.google) $("googleBtn").hidden = false;
+  if (p && p.guest && $("guestBtn")) $("guestBtn").hidden = false;
+  if (p && p.confirm_required) showNote("Check your inbox to confirm your email after signing up.");
+}).catch(() => {});
+const guestBtn = $("guestBtn");
+if (guestBtn) guestBtn.addEventListener("click", async () => {
+  guestBtn.disabled = true; guestBtn.textContent = "Opening the studio…";
+  try {
+    const r = await fetch("/api/auth/guest", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+    if (!r.ok) throw new Error("Guest mode is off on this server.");
+    location.href = "/app";
+  } catch (err) { guestBtn.disabled = false; guestBtn.textContent = "Try the studio without an account →"; showErr(err.message); }
+});
+// contact form
+$("contactForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!$("cname").value.trim() || !$("cmail").value.trim() || !$("cmsg").value.trim()) {
+    $("sent").textContent = "Please fill in your name, email and message.";
+    $("sent").style.color = "#FF9AA2";
+    $("sent").classList.add("on");
+    return;
+  }
+  $("sent").textContent = "Thanks! Your message is ready — we'll reply to the email you gave.";
+  $("sent").style.color = "";
+  $("sent").classList.add("on");
+  e.target.reset();
+});
+</script>
+
+<script>
+/* Keep the hero film and the showcase reels running. Android and battery saver sometimes
+   pause muted autoplay when a page is re-shown; this starts them again quietly. */
+(() => {
+  const play = () => document.querySelectorAll("video[autoplay]").forEach(v => {
+    v.muted = true;
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});
+  });
+  play();
+  addEventListener("load", play);
+  addEventListener("pageshow", play);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) play(); });
+  document.addEventListener("pointerdown", play, {once: false, passive: true});
+})();
+</script>
+</body>
+</html>
