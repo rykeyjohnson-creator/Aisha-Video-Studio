@@ -27,8 +27,8 @@ from . import admin as admins
 from . import campaigns, discover, rising
 from . import account, load, shortcut, updates
 from . import editor as editstudio
-from . import (accounts, ai, alerts, auth, brain, config, creators, ctx, db, jobs, live, media, planner, posting,
-               profiles, render, safe, templates, transcribe, usage)
+from . import (accounts, ai, alerts, auth, brain, channels, config, creators, ctx, db, jobs, live, media, planner,
+               posting, profiles, render, safe, templates, transcribe, usage)
 
 from . import tools as _tools  # noqa: E402
 
@@ -1574,6 +1574,73 @@ def media_file(jid: str, name: str, download: int = 0):
         if clip:
             save_as = account.clip_title_name(clip, Path(name).stem) + ".mp4"
     return FileResponse(f, filename=save_as if download else None, headers={"Cache-Control": "private, max-age=300"})
+
+
+# ================================================================ destination channels
+def _channel_or_404(cid: str):
+    c = channels.get(cid)
+    if not c:
+        raise HTTPException(404, "No such channel")
+    return c
+
+
+@app.get("/api/channels")
+def list_channels():
+    """The five permanent destination channels for the signed-in user."""
+    return channels.all_channels()
+
+
+@app.get("/api/channels/{cid}")
+def get_channel(cid: str):
+    return _channel_or_404(cid)
+
+
+@app.put("/api/channels/{cid}")
+def edit_channel(cid: str, body: dict = Body(...)):
+    _channel_or_404(cid)
+    try:
+        return channels.update(cid, body)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/channels/{cid}/accounts")
+def bind_channel_account(cid: str, body: dict = Body(...)):
+    _channel_or_404(cid)
+    try:
+        return channels.bind_account(cid, body.get("account_id"))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.delete("/api/channels/{cid}/accounts/{aid}")
+def unbind_channel_account(cid: str, aid: str):
+    _channel_or_404(cid)
+    try:
+        return channels.unbind_account(cid, aid)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/channels/{cid}/content")
+def assign_channel_content(cid: str, body: dict = Body(...)):
+    _channel_or_404(cid)
+    try:
+        return channels.assign_content(str(body.get("kind") or ""), str(body.get("id") or ""), cid)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.delete("/api/channels/{cid}/content")
+def unassign_channel_content(cid: str, body: dict = Body(...)):
+    _channel_or_404(cid)
+    try:
+        removed = channels.unassign_content(str(body.get("kind") or ""), str(body.get("id") or ""), cid)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if not removed:
+        raise HTTPException(404, "That content is not in this channel")
+    return {"ok": True}
 
 
 # ================================================================ creators and live recording

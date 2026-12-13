@@ -283,6 +283,36 @@ label.ck input{accent-color:var(--brand);margin:0}
 .empty img{width:56px;height:56px;margin-bottom:12px}
 .empty b{display:block;color:var(--brand-ink);font-size:15px;font-weight:600}
 
+/* ---------- destination channels */
+.chan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.chan-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2)}
+.chan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.chan-name{display:flex;align-items:center;gap:10px;min-width:0}
+.chan-name>svg{width:22px;height:22px;color:var(--brand);flex:none}
+.chan-name h3{font-size:15px;font-weight:600;color:var(--brand-ink);line-height:1.2}
+.chan-id{display:block;font-size:11px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
+.chan-desc{font-size:13px;line-height:1.5;color:var(--dim);margin:0}
+.chan-tags,.chan-formats,.ch-checks{display:flex;flex-wrap:wrap;gap:6px}
+.chan-tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand-deep)}
+.chan-fmt{font-size:11.5px;padding:2px 8px;border-radius:6px;border:1px solid var(--line-2);color:var(--dim)}
+.chan-meta{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--dim)}
+.chan-meta span{display:inline-flex;align-items:center;gap:6px}
+.chan-meta svg{width:14px;height:14px;color:var(--faint)}
+.chan-accounts{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.chan-sub{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--dim)}
+.chan-acct{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--muted)}
+.chan-acct>span{flex:1;min-width:0}
+.chan-acct b{display:block;font-size:12.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chan-acct small{display:block;font-size:11px;color:var(--faint)}
+.chan-none{font-size:12.5px;color:var(--faint);margin:0}
+.chan-plogo{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none}
+.chan-plogo svg{width:16px;height:16px}
+.chan-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:12px;margin-top:auto;border-top:1px solid var(--line)}
+.chan-lib,.chan-ai{font-size:12px;color:var(--faint)}
+.chan-ai{margin-left:auto}
+.chan-intro .card-head{margin-bottom:16px}
+@media (max-width:520px){.chan-grid{grid-template-columns:1fr}}
+
 /* ---------- home hero + composer */
 .hero{position:relative;padding:32px 28px 34px;text-align:center}
 .hero .ga-bg{position:absolute;top:24px;bottom:-40px;left:0;width:100%;pointer-events:none;user-select:none;z-index:0;
@@ -3060,7 +3090,7 @@ function startTour() {
 }
 
 /* ============================================================ state */
-const S = {status:{styles:{}, layouts:{}}, jobs:[], creators:[], accounts:[], overview:null, settings:null,
+const S = {status:{styles:{}, layouts:{}}, jobs:[], creators:[], accounts:[], channels:[], overview:null, settings:null,
            view:"overview", ctab:"clips"};
 const D = {jid:null, cid:null, sig:""};
 const creatorId = () => S.view.startsWith("c:") ? S.view.slice(2) : null;
@@ -3345,6 +3375,7 @@ function moveInd() {
 }
 function drawShell() {  const nav = (v, icon, label, extra = "") => `<button class="nav-item ${S.view === v ? "on" : ""}" data-act="go" data-v="${esc(v)}" title="${esc(label)}">${icon}<span class="label">${esc(label)}</span>${extra}</button>`;
   put($("#nav"), nav("overview", navIc("home", "overview"), "Home") +
+    nav("channels", navIc("film", "channels"), "Channels") +
     nav("library", navIc("film", "library"), "All videos", (() => {
       // anything of yours still moving: a video being made, a stream being recorded, or a clip being made again
       const making = S.jobs.filter(j => ["queued", "running"].includes(j.status)).length,
@@ -3374,7 +3405,8 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
       <button class="icon-btn bell" data-act="bell" title="Notifications" aria-label="Notifications${S.status.unread ? `, ${S.status.unread} new` : ""}" aria-haspopup="dialog">${ic("bell")}${S.status.unread ? `<span class="dotn">${S.status.unread > 9 ? "9+" : S.status.unread}</span>` : ""}</button></div>` : ""));
   const c = creator();
   const recording = S.creators.filter(x => x.live_job).length;
-  let title = {overview:"Home", library:"All videos", editor:"Edit studio", settings:"Settings", styles:"Styles", usage:"AI", discover:"Streamers", campaigns:"Campaigns", schedule:"Schedule", updates:"What's new"}[S.view] || "", sub = "", act = "";
+  let title = {overview:"Home", channels:"Channels", library:"All videos", editor:"Edit studio", settings:"Settings", styles:"Styles", usage:"AI", discover:"Streamers", campaigns:"Campaigns", schedule:"Schedule", updates:"What's new"}[S.view] || "", sub = "", act = "";
+  if (S.view === "channels") sub = "Five separate destinations. Each keeps its own accounts, rules and schedule.";
   if (S.view === "usage") sub = "Your AI service and key, and what the AI has been used for.";
   if (S.view === "editor") sub = "A VN-style timeline: cut, looks, voice and Gemini on the edit.";
   if (S.view === "campaigns") sub = "Brands pay you per view.";
@@ -4074,7 +4106,7 @@ document.addEventListener("change", async e => {
   catch (err) { toast(err.message, "bad"); } finally { b.disabled = false; $(".pv", p).textContent = "Add to a creator"; }
 });
 
-const ROUTES = {overview: "", library: "videos", editor: "edit", settings: "settings", usage: "ai", styles: "styles", discover: "live", campaigns: "campaigns", schedule: "schedule", updates: "updates"};
+const ROUTES = {overview: "", channels: "channels", library: "videos", editor: "edit", settings: "settings", usage: "ai", styles: "styles", discover: "live", campaigns: "campaigns", schedule: "schedule", updates: "updates"};
 function pathFor(v, tab) {
   if (v.startsWith("c:")) return `/app/creators/${encodeURIComponent(v.slice(2))}${tab && tab !== "clips" ? "/" + tab : ""}`;
   if (v === "settings") return "/app/settings" + (tab ? "/" + tab : "");
@@ -4122,6 +4154,7 @@ function go(v, tab, fromHistory) {
   $("#heroSlot").innerHTML = v === "overview" ? `<section class="hero"><div class="ga-bg" id="appAscii" aria-hidden="true"></div>${updCard()}<h2>What do you want to clip today?</h2>
       <p>Paste a link or drop in videos. You get captioned shorts back.</p><div id="add"></div></section>` : "";
   if (v === "overview") { view.innerHTML = `<div id="homeRise"></div><div id="homeLive"></div><div id="homeCamps"></div><div id="ov"></div>`; loadRising(); drawHomeLive(); loadHomeLive(); drawHomeCamps(); if (!S.cp.rows || Date.now() - (S.cp.at || 0) > 600000) loadCampaigns(); }
+  else if (v === "channels") { view.innerHTML = `<div id="chans"></div>`; loadChannels(); }
   else if (v === "library") view.innerHTML = `<div id="add"></div><div id="jobs"></div>`;
   else if (v === "editor") { view.innerHTML = `<div id="edroot"></div>`; window.AishaEditor?.mount(); }
   else if (v === "settings") view.innerHTML = `<div id="sform"></div>`;
@@ -5350,6 +5383,102 @@ function drawOverview() {
       ${o.posts.map(p => `<tr><td data-l="Status">${pst(p)}</td><td data-l="Clip" class="c-main">${p.url ? `<a class="lnk" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}${p.error ? `<div class="err" style="margin:2px 0 0">${esc(p.error)}</div>` : ""}</td><td data-l="Creator">${esc(p.creator_name || "None")}</td><td data-l="Account">${esc(p.account_name)}</td><td data-l="Views" class="num">${p.views ?? "–"}</td>
         <td class="c-act" style="text-align:right">${p.status === "scheduled" ? `<button class="btn sm" data-act="pcancel" data-id="${p.id}">Cancel</button>` : p.status === "failed" ? `<button class="btn sm" data-act="pretry" data-id="${p.id}">Retry</button>` : ""}</td></tr>`).join("")}</table></div>`
       : `<p class="help">Nothing queued or posted yet.</p>`}</div>`);
+}
+
+/* ============================================================ Channels
+   The five permanent destinations. A streamer is where content comes from; a channel is where it goes. Nothing is
+   assigned automatically, and one connected account can publish to only one channel. */
+async function loadChannels() {
+  try { S.channels = await api("/api/channels"); drawChannels(); }
+  catch (err) { const box = $("#chans"); if (box) put(box, `<div class="card"><p class="help">${esc(err.message)}</p><button class="btn sm" data-act="chandl">Try again</button></div>`); }
+}
+const chanPlat = k => (APPS_BAR[k] || [k])[0];
+const chanPlatIcon = k => { const p = APPS_BAR[k]; return p ? `<span class="chan-plogo" style="background:${p[1]}">${p[2]}</span>` : ""; };
+const chanDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function chanWhen(c) {
+  const days = c.schedule?.days || [], times = c.schedule?.times || [];
+  const day = days.length === 7 ? "Every day" : days.length ? days.map(n => chanDays[n]).join(" ") : "No days";
+  return `${day}${times.length ? " · " + times.join(", ") : ""}`;
+}
+function chanCard(c) {
+  const accts = c.accounts || [], lib = c.library || [];
+  return `<article class="chan-card">
+    <div class="chan-head"><div class="chan-name">${ic("film")}<div><h3>${esc(c.name)}</h3><span class="chan-id">${esc(c.id)}</span></div></div>
+      <button class="btn sm" data-act="chanedit" data-id="${esc(c.id)}">${ic("cog")}Edit</button></div>
+    <p class="chan-desc">${esc(c.description)}</p>
+    <div class="chan-tags">${(c.rules?.categories || []).map(x => `<span class="chan-tag">${esc(x)}</span>`).join("")}</div>
+    <div class="chan-meta"><span>${ic("cal")}${esc(chanWhen(c))}</span><span>${ic("send")}${c.daily_limit} a day</span><span>${ic(c.copyright?.required ? "lock" : "check")}${c.copyright?.required ? "Rights required" : "Standard rights"}</span></div>
+    <div class="chan-formats" aria-label="Allowed formats">${(c.formats || []).map(f => `<span class="chan-fmt">${esc(f)}</span>`).join("")}</div>
+    <div class="chan-accounts"><div class="chan-sub">Publishing accounts <span class="pill">${accts.length}</span></div>
+      ${accts.length ? accts.map(a => `<div class="chan-acct">${chanPlatIcon(a.platform)}<span><b>${esc(a.name)}</b><small>${esc(chanPlat(a.platform))}</small></span><button class="btn sm ghost" data-act="chanunbind" data-id="${esc(c.id)}" data-aid="${esc(a.account_id)}" title="Unbind ${esc(a.name)}" aria-label="Unbind ${esc(a.name)}">${ic("x")}</button></div>`).join("")
+        : `<p class="chan-none">No account bound. This channel cannot publish yet.</p>`}
+      <button class="btn sm" data-act="chanbind" data-id="${esc(c.id)}">${ic("plus")}Bind account</button></div>
+    <div class="chan-foot"><span class="pill ${c.publishing?.enabled ? "warn" : ""}">${c.publishing?.enabled ? "Publishing enabled" : "Publishing disabled"}</span><span class="chan-lib">${lib.length} item${lib.length === 1 ? "" : "s"} in library</span><span class="chan-ai">AI ${c.ai?.enabled ? "on" : "off"} · ${esc(c.ai?.niche || "")}</span></div>
+  </article>`;
+}
+function drawChannels() {
+  const box = $("#chans"); if (!box) return;
+  const list = S.channels || [];
+  if (!list.length) { put(box, `<div class="card"><p class="help">Loading channels…</p></div>`); return; }
+  const bound = list.reduce((n, c) => n + (c.accounts || []).length, 0);
+  put(box, `<div class="card chan-intro"><div class="card-head"><div><h2>Destination channels</h2><p class="sub">Five permanent destinations. Content stays unassigned until you put it in one, and an account can publish to only one channel.</p></div><span class="pill ${bound ? "ok" : ""}">${bound} account${bound === 1 ? "" : "s"} bound</span></div>
+    <div class="chan-grid">${list.map(chanCard).join("")}</div>
+    <p class="help" style="margin:14px 0 0">Content stays unassigned until you put it in a channel. Publishing is off by default for every channel, and an account can be bound to only one channel.</p></div>`);
+}
+function chanEditDialog(c) {
+  const dlg = $("#formdlg");
+  const ck = (name, vals, on, label = v => v) => vals.map(v => `<label class="ck"><input type="checkbox" name="${name}" value="${esc(v)}"${on.includes(v) ? " checked" : ""}>${esc(label(v))}</label>`).join("");
+  dlg.innerHTML = `<form method="dialog" class="dlg" style="width:620px">
+    <h2>${esc(c.name)}</h2><p class="help">The channel ID <b>${esc(c.id)}</b> is permanent and cannot change.</p>
+    <div class="fields">
+      <label class="f span">Display name<input id="ch_name" value="${esc(c.name)}" maxlength="60" required></label>
+      <label class="f span">Description<textarea id="ch_desc" rows="2" maxlength="500">${esc(c.description)}</textarea></label>
+      <label class="f span">Content categories (comma separated)<input id="ch_cats" value="${esc((c.rules?.categories || []).join(", "))}"><small class="sub" style="font-weight:400">Used to keep this channel in its own niche.</small></label>
+      <label class="f span">Include keywords<input id="ch_inc" value="${esc((c.rules?.include_keywords || []).join(", "))}"></label>
+      <label class="f span">Exclude keywords<input id="ch_exc" value="${esc((c.rules?.exclude_keywords || []).join(", "))}"></label>
+      <div class="f span"><span>Allowed formats</span><div class="ch-checks">${ck("ch_fmt", ["short", "long", "live", "highlight", "trailer", "review", "meme"], c.formats || [])}</div></div>
+      <div class="f span"><span>Publishing days</span><div class="ch-checks">${ck("ch_day", ["0", "1", "2", "3", "4", "5", "6"], (c.schedule?.days || []).map(String), v => chanDays[Number(v)])}</div></div>
+      <label class="f">Times (comma separated)<input id="ch_times" value="${esc((c.schedule?.times || []).join(", "))}" placeholder="18:00, 21:30"></label>
+      <label class="f">Daily publishing limit<input id="ch_limit" type="number" min="0" max="50" value="${c.daily_limit}"></label>
+      <div class="f span"><span>Publishing platforms</span><div class="ch-checks">${ck("ch_plat", ["youtube", "instagram", "facebook", "tiktok"], c.platforms || [])}</div><small class="sub" style="font-weight:400">TikTok is optional and stays off unless you add it here and connect an account.</small></div>
+      <label class="f span">AI niche<input id="ch_niche" value="${esc(c.ai?.niche || "")}"></label>
+      <label class="f span">AI tone<input id="ch_tone" value="${esc(c.ai?.tone || "")}"></label>
+      <label class="f span">AI topics (comma separated)<input id="ch_topics" value="${esc((c.ai?.topics || []).join(", "))}"></label>
+      <label class="f span">AI should avoid (comma separated)<input id="ch_avoid" value="${esc((c.ai?.avoid || []).join(", "))}"></label>
+      <label class="sw span"><input id="ch_ai" type="checkbox"${c.ai?.enabled ? " checked" : ""}><span>Channel AI director<small>Off until you turn it on. It can suggest, never publish by itself.</small></span></label>
+      <label class="sw span"><input id="ch_rights" type="checkbox"${c.copyright?.required ? " checked" : ""}><span>Require documented rights<small>Films need authorization or a legal basis before publishing.</small></span></label>
+    </div>
+    <div class="dlg-foot"><button class="btn" value="no" formnovalidate>Cancel</button><button class="btn primary" value="yes">Save channel</button></div></form>`;
+  const split = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
+  const checked = name => [...dlg.querySelectorAll(`input[name="${name}"]:checked`)].map(x => x.value);
+  dlg.onclose = async () => {
+    if (dlg.returnValue !== "yes") return;
+    try {
+      const got = await send(`/api/channels/${encodeURIComponent(c.id)}`, {
+        name: $("#ch_name").value, description: $("#ch_desc").value,
+        rules: {categories: split($("#ch_cats").value), include_keywords: split($("#ch_inc").value), exclude_keywords: split($("#ch_exc").value)},
+        formats: checked("ch_fmt"), platforms: checked("ch_plat"),
+        schedule: {days: checked("ch_day").map(Number), times: split($("#ch_times").value), timezone: c.schedule?.timezone || "local"},
+        daily_limit: Number($("#ch_limit").value), ai: {...(c.ai || {}), enabled: $("#ch_ai").checked, niche: $("#ch_niche").value, tone: $("#ch_tone").value, topics: split($("#ch_topics").value), avoid: split($("#ch_avoid").value)},
+        copyright: {...(c.copyright || {}), required: $("#ch_rights").checked},
+      }, "PUT");
+      S.channels = S.channels.map(x => x.id === got.id ? got : x); drawChannels(); toast("Channel saved", "ok");
+    } catch (err) { toast(err.message, "bad"); }
+  };
+}
+function chanBindDialog(c) {
+  const dlg = $("#formdlg");
+  const used = new Set((S.channels || []).flatMap(x => (x.accounts || []).map(a => a.account_id)));
+  const free = (S.accounts || []).filter(a => !used.has(a.id) && (c.platforms || []).includes(a.platform));
+  dlg.innerHTML = `<form method="dialog" class="dlg"><h2>Bind an account to ${esc(c.name)}</h2>
+    ${free.length ? `<label class="f">Publishing account<select id="ch_acc">${free.map(a => `<option value="${esc(a.id)}">${esc(chanPlat(a.platform))} · ${esc(a.name)}</option>`).join("")}</select><small class="sub" style="font-weight:400">Connected accounts that are not already bound to another channel.</small></label>`
+      : `<p class="help">No free connected account for this channel. Connect YouTube, Instagram or Facebook in Settings, or unbind one from another channel first.</p><button class="btn" type="button" data-act="chanapps">Open Connected accounts</button>`}
+    <div class="dlg-foot"><button class="btn" value="no">Cancel</button>${free.length ? `<button class="btn primary" value="yes">Bind account</button>` : ""}</div></form>`;
+  dlg.onclose = async () => {
+    if (dlg.returnValue !== "yes" || !free.length) return;
+    try { const got = await send(`/api/channels/${encodeURIComponent(c.id)}/accounts`, {account_id: $("#ch_acc").value}); S.channels = S.channels.map(x => x.id === got.id ? got : x); drawChannels(); toast("Account bound", "ok"); }
+    catch (err) { toast(err.message, "bad"); }
+  };
 }
 
 /* ============================================================ Schedule
@@ -6856,6 +6985,7 @@ $("#clipdlg").addEventListener("click", e => { if (e.target === e.currentTarget)
 function render() {
   drawShell(); drawJobs(); drawStream(); drawSelBar();
   if (S.view === "overview") drawOverview();
+  if (S.view === "channels") drawChannels();
   if (S.view === "discover") drawDiscover();
   if (S.view === "overview") drawHomeLive();
   if ($("#clog")) drawLog();
@@ -7057,6 +7187,26 @@ document.addEventListener("click", async e => {
     if (a === "openclip") return openClip(d.j, d.c);
     if (a === "shareclip") return shareClip(d.j, d.c);
     if (a === "editclip") { const dl = $("#clipdlg"); if (dl?.open) dl.close(); window.AishaEditor?.openClip(d.j, d.c); return; }
+    if (a === "chandl") return loadChannels();
+    if (a === "chanapps") { const dl = $("#formdlg"); if (dl?.open) dl.close(); return go("settings", "apps"); }
+    if (a === "chanedit") {
+      const c = (S.channels || []).find(x => x.id === d.id);
+      if (!c) return toast("That channel is not loaded. Try again.", "bad");
+      chanEditDialog(c); return $("#formdlg").showModal();
+    }
+    if (a === "chanbind") {
+      const c = (S.channels || []).find(x => x.id === d.id);
+      if (!c) return toast("That channel is not loaded. Try again.", "bad");
+      chanBindDialog(c); return $("#formdlg").showModal();
+    }
+    if (a === "chanunbind") {
+      const c = (S.channels || []).find(x => x.id === d.id), acc = (c?.accounts || []).find(x => x.account_id === d.aid);
+      if (!c || !acc) return;
+      if (!await ask(`Unbind ${acc.name}?`, `${c.name} will not be able to publish to ${chanPlat(acc.platform)} until another account is bound.`, "Unbind", true)) return;
+      try { const got = await api(`/api/channels/${encodeURIComponent(c.id)}/accounts/${encodeURIComponent(d.aid)}`, {method: "DELETE"}); S.channels = S.channels.map(x => x.id === got.id ? got : x); drawChannels(); toast("Account unbound", "ok"); }
+      catch (err) { toast(err.message, "bad"); }
+      return;
+    }
     if (a === "newcreator") {
       const dlg = $("#formdlg");
       dlg.innerHTML = `<form method="dialog" class="dlg"><h2>New streamer</h2>
