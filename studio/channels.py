@@ -503,7 +503,59 @@ def assign_content(kind: str, content_id: str, channel_id: str) -> dict:
         if old and old.get("channel") != channel_id:
             other = CHANNELS.get(old["channel"], {}).get("name", old["channel"])
             raise ValueError(f"That content already belongs to {other}. Unassign it first.")
-        item = {"kind": key.split(":", 1)[0], "id": key.split(":", 1)[1], "channel": channel_id, "assigned_at": time.time()}
+        item = {"kind": key.split(":", 1)[0], "id": key.split(":", 1)[1], "channel": channel_id,
+                "assigned_at": time.time(), "approved_at": None, "approved_by": "", "revoked_at": None}
+        if old and old.get("channel") == channel_id:
+            # assigning again keeps an approval that is already there; it never creates one
+            item["approved_at"] = old.get("approved_at")
+            item["approved_by"] = old.get("approved_by") or ""
+            item["assigned_at"] = old.get("assigned_at") or item["assigned_at"]
+            item["revoked_at"] = old.get("revoked_at")
+        data[key] = item
+        _write("channel-content.json", data)
+    ctx.bump()
+    return dict(item)
+
+
+def assignment(kind: str, content_id: str):
+    """The explicit record for this content, or None. Missing means unassigned and unapproved."""
+    try:
+        key = _content_key(kind, content_id)
+    except ValueError:
+        return None
+    item = _assignments().get(key)
+    return dict(item) if item else None
+
+
+def approve_content(kind: str, content_id: str, channel_id: str, by: str = "") -> dict:
+    """A person said this exact content may go to this exact channel. Nothing approves itself."""
+    key = _content_key(kind, content_id)
+    with _lock:
+        data = _assignments()
+        item = data.get(key)
+        if not item or item.get("channel") != channel_id:
+            raise ValueError("Assign that content to this channel first.")
+        item["approved_at"] = time.time()
+        item["approved_by"] = _text(by, 80)
+        item["revoked_at"] = None
+        data[key] = item
+        _write("channel-content.json", data)
+    ctx.bump()
+    return dict(item)
+
+
+def revoke_approval(kind: str, content_id: str, channel_id: str = "") -> dict:
+    key = _content_key(kind, content_id)
+    with _lock:
+        data = _assignments()
+        item = data.get(key)
+        if not item or (channel_id and item.get("channel") != channel_id):
+            raise ValueError("That content is not approved for this channel.")
+        if not item.get("approved_at"):
+            raise ValueError("That content is not approved for this channel.")
+        item["approved_at"] = None
+        item["approved_by"] = ""
+        item["revoked_at"] = time.time()
         data[key] = item
         _write("channel-content.json", data)
     ctx.bump()

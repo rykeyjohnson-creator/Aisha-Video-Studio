@@ -26,6 +26,8 @@ posting.accounts.get = lambda aid: {"id": "a", "name": "Ch", "platform": "youtub
 posting.creators.get = lambda cid: None
 posting._mirror = lambda p: None
 posting._save = lambda: None
+# This test is about YouTube's own limits: the publishing gate is covered by tests/test_publishing.py
+posting.publishing.check = lambda p, account=None: None
 err = {"e": ""}
 
 

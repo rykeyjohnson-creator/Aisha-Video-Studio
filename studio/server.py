@@ -28,7 +28,7 @@ from . import campaigns, discover, rising
 from . import account, load, shortcut, updates
 from . import editor as editstudio
 from . import (accounts, ai, alerts, auth, brain, channels, config, creators, ctx, db, jobs, live, media, planner,
-               posting, profiles, render, safe, templates, transcribe, usage)
+               posting, profiles, publishing, render, safe, templates, transcribe, usage)
 
 from . import tools as _tools  # noqa: E402
 
@@ -1643,6 +1643,53 @@ def unassign_channel_content(cid: str, body: dict = Body(...)):
     return {"ok": True}
 
 
+@app.post("/api/channels/{cid}/content/approve")
+def approve_channel_content(cid: str, body: dict = Body(...)):
+    """A person approves this exact content for this exact channel. Nothing is approved automatically."""
+    _channel_or_404(cid)
+    try:
+        return channels.approve_content(str(body.get("kind") or ""), str(body.get("id") or ""), cid,
+                                        by=ctx.uid())
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.delete("/api/channels/{cid}/content/approve")
+def revoke_channel_approval(cid: str, body: dict = Body(...)):
+    _channel_or_404(cid)
+    try:
+        return channels.revoke_approval(str(body.get("kind") or ""), str(body.get("id") or ""), cid)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/publishing/pause")
+def get_publishing_pause():
+    """Everyone can see the central pause; only an admin can change it."""
+    return publishing.emergency()
+
+
+@app.post("/api/publishing/pause")
+def set_publishing_pause(request: Request, body: dict = Body(...)):
+    """The emergency stop for every account, channel and entry point. Admin only."""
+    u = _admin(request)
+    return publishing.set_emergency(bool(body.get("paused")), body.get("reason") or "",
+                                    actor=getattr(u, "email", "") or getattr(u, "id", ""))
+
+
+@app.get("/api/publishing/audit")
+def my_publishing_audit(limit: int = 50):
+    """This person's own allow/refuse events. Never another person's."""
+    return {"items": publishing.read_audit(ctx.uid(), max(1, min(200, int(limit))))}
+
+
+@app.get("/api/admin/publishing/rejections")
+def admin_publishing_rejections(request: Request, limit: int = 100):
+    """Admin view of blocked publishing attempts across accounts, with no other personal data."""
+    _admin(request)
+    return {"items": publishing.recent_rejections(max(1, min(500, int(limit))))}
+
+
 # ================================================================ creators and live recording
 def _channel_ok(body: dict):
     links = [str(body.get("channel") or "").strip()]
@@ -2685,8 +2732,16 @@ def add_posts(body: dict = Body(...)):
     clip = next((c for c in job["clips"] if c["id"] == body.get("clip")), None) if job else None
     if not clip or clip.get("status") != "done":
         raise HTTPException(404, "That clip is not ready")
+    ids = [str(a) for a in body.get("accounts", [])][:20]
     try:
-        made = posting.enqueue(job, clip, [str(a) for a in body.get("accounts", [])][:20], now=bool(body.get("now")), at=body.get("at"), day=body.get("day"))
+        for aid in ids:
+            if accounts.get(aid):
+                publishing.check_content(job, clip, aid)
+    except publishing.Denied as e:
+        publishing.record_request_rejection(job, clip, e, "manual")
+        raise HTTPException(400, e.message)
+    try:
+        made = posting.enqueue(job, clip, ids, now=bool(body.get("now")), at=body.get("at"), day=body.get("day"))
     except ValueError as e:
         raise HTTPException(400, str(e))
     if not made:

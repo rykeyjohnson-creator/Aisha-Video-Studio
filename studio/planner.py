@@ -9,7 +9,7 @@ evening, a comedy one around lunch and the evening.
 import time
 from datetime import datetime
 
-from . import accounts, brain, config, creators, jobs, posting
+from . import accounts, brain, config, creators, jobs, posting, publishing
 
 DAY = 86400
 HOURS = {"gaming": [19, 21, 17, 22], "comedy": [12, 18, 20, 14], "music": [17, 20, 12, 22],
@@ -204,10 +204,19 @@ def plan(start=None, days=7, creator_ids=None, account_ids=None, per_day=1):
         plats = [str(p) for p in (it.get("platforms") or []) if p in PLATFORM_ORDER]
         aids = _accounts_for_item({"job": x["job"], "clip": x["clip"], "creator": x["creator"]}, by_creator,
                                   all_accs_by_id, plats)
-        if not aids:
+        # The same gate the sending queue uses: nothing unassigned, disabled, unbound or unapproved is planned.
+        usable = []
+        for aid in aids:
+            try:
+                publishing.check_content(x["job"], x["clip"], aid)
+            except publishing.Denied as e:
+                skipped.append(f"{x['clip'].get('title') or x['clip'].get('hook') or 'A clip'}: {e.message}")
+                continue
+            usable.append(aid)
+        if not usable:
             continue
         try:
-            made = posting.enqueue(x["job"], x["clip"], aids, at=at, day=start + day * DAY)
+            made = posting.enqueue(x["job"], x["clip"], usable, at=at, day=start + day * DAY)
         except ValueError as e:
             skipped.append(str(e))
             continue

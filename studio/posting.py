@@ -6,7 +6,7 @@ from pathlib import Path
 
 import json
 
-from . import accounts, alerts, config, creators, ctx, jobs, live
+from . import accounts, alerts, config, creators, ctx, jobs, live, publishing
 
 _lock = threading.RLock()
 _FILE = config.DATA_DIR / "posts.json"
@@ -164,7 +164,48 @@ def _pacific_midnight() -> float:
     return (now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)).timestamp()
 
 
+def _deny(p, denied, where):
+    """A post was refused by the publishing gate: record it, tell its owner, and stop trying it."""
+    publishing.record_rejection(p, denied, where)
+    p.update(status="failed", error=denied.message, denied=denied.code, denied_at=time.time())
+    _save()
+    _mirror(p)
+
+
+def _forget_other(pid, action):
+    """Audit a post id that is not this person's. The answer stays the same as before: "not found"."""
+    other = any(p.get("id") == pid for p in _posts)
+    publishing.audit("reject", code="not_yours" if other else "not_found", where=action,
+                     detail="That post does not belong to this account." if other else "No such post.")
+
+
+def _dispatch(p) -> bool:
+    """Send one due post. This is the single place the queue starts an upload, and every entry point
+    (manual, planner, auto-post, live, retry, post-now, move) ends up here or in _post."""
+    if p.get("status") != "scheduled":
+        return False
+    try:
+        channel = publishing.check(p)
+    except publishing.Denied as e:
+        _deny(p, e, "queue")
+        return False
+    with _lock:
+        if p["status"] != "scheduled":
+            return False
+        p["status"] = "posting"
+    publishing.record_allowed(p, channel, "queue")
+    threading.Thread(target=_go, args=(p,), daemon=True).start()
+    return True
+
+
 def _post(p):
+    # The last gate before any social-media request. An older post, a hand-made one or a retry must pass
+    # exactly the same checks as a brand-new one.
+    try:
+        publishing.check(p)
+    except publishing.Denied as e:
+        _deny(p, e, "send")
+        return
     if p.get("platform") == "youtube" and time.time() < _yt_pause[0]:
         p.update(due_at=_yt_pause[0] + 60)
         _save()
@@ -253,11 +294,7 @@ def _run():
                 with ctx.as_user(p["user"]):
                     if accounts.settings()["paused"] and not p.get("now"):
                         continue        # paused stops the queue; a clip you pressed "Post now" on still goes
-                    with _lock:
-                        if p["status"] != "scheduled":
-                            continue
-                        p["status"] = "posting"
-                threading.Thread(target=_go, args=(p,), daemon=True).start()
+                    _dispatch(p)
             except Exception:  # noqa: BLE001
                 pass
 
@@ -386,6 +423,8 @@ def _stats():
 def cancel(pid):
     with _lock:
         p = next((p for p in _mine() if p["id"] == pid), None)
+        if not p:
+            _forget_other(pid, "cancel")
         if not p or p["status"] != "scheduled":
             raise ValueError("Only posts that are still waiting can be cancelled.")
         p["status"] = "cancelled"
@@ -396,8 +435,16 @@ def cancel(pid):
 def retry(pid):
     with _lock:
         p = next((p for p in _mine() if p["id"] == pid), None)
+        if not p:
+            _forget_other(pid, "retry")
         if not p or p["status"] not in ("failed", "cancelled"):
             raise ValueError("Only failed or cancelled posts can be retried.")
+        try:
+            publishing.check(p)
+        except publishing.Denied as e:
+            # A retry never skips the gate: the same checks run now, and again right before sending.
+            publishing.record_rejection(p, e, "retry")
+            raise ValueError(e.message)
         p.update(status="scheduled", due_at=time.time(), tries=0, error=None)
         _save()
     _mirror(p)
@@ -408,6 +455,8 @@ def move(pid, at):
     t = _when(at)
     with _lock:
         p = next((p for p in _mine() if p["id"] == pid), None)
+        if not p:
+            _forget_other(pid, "move")
         if not p or p["status"] != "scheduled":
             raise ValueError("Only posts that are still waiting can be moved.")
         p.update(due_at=t, waited=0)
@@ -420,6 +469,8 @@ def post_now(pid):
     """Send a waiting post straight away, even while posting is paused (the same as pressing Post now on a clip)."""
     with _lock:
         p = next((p for p in _mine() if p["id"] == pid), None)
+        if not p:
+            _forget_other(pid, "post_now")
         if not p or p["status"] != "scheduled":
             raise ValueError("Only posts that are still waiting can be posted now.")
         p.update(due_at=time.time(), now=True)
