@@ -42,6 +42,8 @@ htmlcov/
 CLAUDE.local.md
 
 # ---- models and media: never in Git (kept in the project and in backups)
+# The app's own assets are the exception: a fresh clone has to be able to draw its pages, captions,
+# emoji, icon and music, and to find a face, without anyone copying files in by hand.
 *.onnx
 *.mp4
 *.m4a
@@ -56,6 +58,13 @@ CLAUDE.local.md
 *.mov
 *.mkv
 *.webm
+!web/brand/*.jpg
+!web/brand/*.png
+!web/brand/*.ico
+!web/brand/*.mp4
+!web/brand/*.m4a
+!studio/emoji/*.png
+!studio/models/*.onnx
 
 # ---- generated archives, dumps and editor leftovers
 *.bak
