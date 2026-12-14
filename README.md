@@ -70,6 +70,8 @@ Copy `.env.example` to `.env` to change anything. The settings used on this mach
 | `AISHA_PORT=8765` | The port the site answers on. |
 | `AISHA_DATA=./data` | Videos, clips, the database and the speech models. |
 | `AISHA_AI_KEY=...` | Your AI key (or add it in Settings → AI once signed in). |
+| `AISHA_API_TOKEN=...` | Turns on the token-protected automation API at `/api/aisha/v1` (off when empty). See [docs/INTEGRATION.md](docs/INTEGRATION.md). |
+| `AISHA_API_USER=<id>` | With accounts on, the one account the automation API works as. |
 
 Add an AI key to get clip selection, hooks and titles. Without one, Aisha Studio still makes clips from the
 loudest moments that contain speech.
