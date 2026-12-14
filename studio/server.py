@@ -28,7 +28,7 @@ from . import campaigns, discover, rising
 from . import account, load, shortcut, updates
 from . import editor as editstudio
 from . import (accounts, ai, alerts, auth, brain, channels, config, creators, ctx, db, jobs, live, media, planner,
-               posting, profiles, publish, publishing, render, safe, templates, transcribe, usage)
+               platforms, posting, profiles, publish, publishing, render, safe, templates, transcribe, usage)
 
 from . import tools as _tools  # noqa: E402
 
@@ -1976,6 +1976,16 @@ def _usage() -> dict:
             u["posted"] += "posted" in st
             u["planned"] += any(x in ("scheduled", "posting") for x in st)
     return out
+
+
+@app.get("/api/platforms")
+def list_platforms():
+    """The platform presets: caption style, clip length and post limits, each mapped to a template.
+
+    Every preset is vertical 9:16, which is what this renderer makes. There is no landscape
+    preset, and an unknown name safely falls back to `vertical`."""
+    return {"platforms": platforms.all_public(), "default": "vertical",
+            "renderable": list(platforms.RENDERABLE)}
 
 
 @app.get("/api/templates")
