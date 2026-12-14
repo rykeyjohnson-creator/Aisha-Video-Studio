@@ -576,10 +576,27 @@ def request_render(jid, cid, changes: dict):
         t = templates.get(str(changes["template"])[:12])
         if not t:
             raise ValueError("That style isn't there any more. Pick another one.")
-        new.update(template=t["id"], look=templates.clean_look(t["look"]), layout=t["look"]["layout"])
+        new.update(template=t["id"], look=templates.clean_look(t["look"]), layout=t["look"]["layout"],
+                   attention_override=False)
     elif "style" in changes or "layout" in changes:  # the old caption style and layout choices
         new.pop("look", None)
+        new["attention_override"] = False
         new["template"] = ""
+    if "attention" in changes:                       # Smart Attention, for this clip only; the style stays the default
+        src = new.get("look") if isinstance(new.get("look"), dict) else {}
+        if not src:
+            t = templates.get(new.get("template") or "")
+            src = ((t or {}).get("look") or (job.get("options") or {}).get("look")
+                   or templates.legacy(new.get("style", "bounce"), new.get("layout", "blur")))
+        src = templates.clean_look(src)
+        if changes["attention"] is None:             # back to whatever the style says
+            t = templates.get(new.get("template") or "")
+            src["attention"] = templates.clean_attention(((t or {}).get("look") or src).get("attention"))
+        else:
+            got = changes["attention"] if isinstance(changes["attention"], dict) else {"on": bool(changes["attention"])}
+            src["attention"] = templates.clean_attention({**src.get("attention", {}), **got})
+        new["look"] = src
+        new["attention_override"] = changes["attention"] is not None
     if "hashtags" in changes:
         new["hashtags"] = _tags(changes["hashtags"])
     if new.get("style") not in render.STYLES:

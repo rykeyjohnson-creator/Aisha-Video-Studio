@@ -27,11 +27,25 @@ _CAP = {"show": True, "anim": "pop", "font": "Poppins ExtraBold", "color": "FFFF
         "shadow": False, "size": 132, "per": 3, "upper": True, "pop": 112, "y": None, "bg": False, "bgc": "000000"}
 # the heading: its font, text colour, and the rounded box behind it (on or off, and its colour)
 _HOOK = {"show": True, "y": None, "font": "Poppins ExtraBold", "color": "0E1014", "bg": True, "bgc": "FFFFFF"}
+# Smart Attention: green marks what matters, red only marks danger or conflict. Off until it is asked for, so every
+# look made before this existed draws exactly as it did, and no clip changes because the feature arrived.
+_ATTN = {"on": False, "green": True, "red": True, "arrows": False, "glow": 55, "sensitivity": 50,
+         "spotlight": False}
 
 
 def _look(cap=None, layout="blur", hook=None, cam=None):
     return {"cap": {**_CAP, **(cap or {})}, "hook": {**_HOOK, **(hook or {})}, "layout": layout, "cam": cam,
-            "cam_src": None, "game_src": None}
+            "cam_src": None, "game_src": None, "attention": dict(_ATTN)}
+
+
+def clean_attention(raw) -> dict:
+    """Smart Attention settings, tidied to known switches and ranges. Missing or broken values take the safe default."""
+    raw = raw if isinstance(raw, dict) else {}
+    return {"on": bool(raw.get("on", _ATTN["on"])), "green": bool(raw.get("green", _ATTN["green"])),
+            "red": bool(raw.get("red", _ATTN["red"])), "arrows": bool(raw.get("arrows", _ATTN["arrows"])),
+            "glow": _num(raw.get("glow"), 0, 100, _ATTN["glow"]),
+            "sensitivity": _num(raw.get("sensitivity"), 0, 100, _ATTN["sensitivity"]),
+            "spotlight": bool(raw.get("spotlight", _ATTN["spotlight"]))}
 
 
 # the three caption styles from before templates, exactly as they were drawn (render.STYLES had them)
@@ -116,7 +130,7 @@ def clean_look(raw) -> dict:
     layout = raw.get("layout") if raw.get("layout") in LAYOUTS else "blur"
     cam = None if layout == "podcast" else _cam(raw.get("cam"))     # the podcast split places the people itself
     return {"cap": cap, "hook": hook, "cam": cam, "cam_style": cam_style, "cam_src": facecam.clean(raw.get("cam_src")),
-            "game_src": facecam.clean(raw.get("game_src")),
+            "game_src": facecam.clean(raw.get("game_src")), "attention": clean_attention(raw.get("attention")),
             "layout": layout}
 
 

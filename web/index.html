@@ -2210,6 +2210,15 @@ textarea.cpg-in{height:auto;padding:8px 12px;resize:vertical}.cpg-in:focus{borde
 .tp9-cam.real b{position:absolute;left:1.6cqw;top:1.6cqw;background:var(--brand);color:#fff;padding:.9cqw 1.6cqw;border-radius:1cqw;font-size:2.8cqw}
 .tp9.mini .tp9-cam.real b{display:none}
 .tp9-cam.real .rs{z-index:1}
+/* Smart Attention: the effect drawn over the preview, under the captions, exactly where the clip draws it */
+.tp9-attn{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.tp9-attn .ag,.tp9-attn .ar{position:absolute;border-radius:14%;border:.45cqw solid #4ADE80;box-shadow:0 0 2.6cqw .3cqw rgba(74,222,128,.7),inset 0 0 1.8cqw rgba(74,222,128,.25);animation:attnIn .45s ease both}
+.tp9-attn .ar{border-color:#FF5A5A;box-shadow:0 0 2.6cqw .3cqw rgba(255,90,90,.75),inset 0 0 1.8cqw rgba(255,90,90,.28);animation:attnRed 2.2s ease-in-out infinite}
+.tp9-attn .aa{position:absolute;width:0;height:0;border-left:1.5cqw solid transparent;border-right:1.5cqw solid transparent;border-top:2.3cqw solid #FF5A5A;filter:drop-shadow(0 0 1cqw rgba(255,90,90,.85));animation:attnBob 1.15s ease-in-out infinite}
+@keyframes attnIn{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+@keyframes attnRed{0%,100%{opacity:.62;transform:scale(.985)}50%{opacity:1;transform:scale(1)}}
+@keyframes attnBob{0%,100%{transform:translateY(-.8cqw)}50%{transform:translateY(.8cqw)}}
+@media (prefers-reduced-motion:reduce){.tp9-attn .ag,.tp9-attn .ar,.tp9-attn .aa{animation:none}}
 /* presets, and smooth words */
 .tpe-pre .tp9{max-width:none}
 .tp9-cap span[data-i]{display:inline-block;transform-origin:50% 55%;will-change:transform}
@@ -6263,6 +6272,17 @@ function tplAnim(cap, c, within) {
 // A 9:16 picture of a style, drawn in the browser with the server's own geometry (campGeo). Sized in cqw, so the
 // same code draws the big previews and the tiny one on a chip. `o.play` (a key) keeps its captions moving;
 // `o.video` plays the account's sample video in it (every preview on one clock, so they all move together).
+function tplAttn(look, o = {}) {
+  const a = look.attention || {};
+  if (!a.on || o.mini || o.attn === false) return "";
+  // The stage preview shows the same two ideas the clip draws: one green subject worth following, and, only when
+  // red is on, a red danger cue. The boxes are illustrative, not a detection result.
+  const g = look.cam && look.cam.w ? look.cam : {x: 13, y: 16, w: 42, h: 27};
+  const green = a.green === false ? "" : `<span class="ag" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%"></span>`;
+  const red = a.red === false ? "" : `<span class="ar" style="left:56%;top:57%;width:27%;height:19%"></span>`;
+  const arrow = a.arrows ? `<span class="aa" style="left:66%;top:48%"></span>` : "";
+  return `<div class="tp9-attn" aria-hidden="true">${green}${red}${arrow}</div>`;
+}
 function tplPrev(look, o = {}) {
   const g = tplGeo(look), pct = v => (v / 19.2).toFixed(2) + "%", h = look.hook;
   const hookY = h.y != null ? h.y * 19.2 : g.hook;
@@ -6289,7 +6309,7 @@ function tplPrev(look, o = {}) {
   const hook = h.show ? `<div class="tp9-hook${o.edit ? " drag" : ""}" data-drag="hook" data-name="Heading" style="${hst}">${o.mini ? "" : h.upper ? "HE ACTUALLY DID IT 😭" : "he actually did it 😭"}</div>` : "";
   if (o.play) S.tplPlay[o.play] = look;
   const n = Math.max(1, Math.min(look.cap.per, 5)), group = o.play ? Math.floor(performance.now() / 1000 / TPL_STEP / n) : null;
-  return `<div class="tp9${o.mini ? " mini" : ""}${o.focus ? " f-" + o.focus : ""}"${o.play ? ` data-play="${esc(o.play)}"` : ""}>${band}${cam}${hook}${tplCap(look, {...o, group})}${o.edit ? `<div class="tp9-guide" hidden></div>` : ""}</div>`;
+  return `<div class="tp9${o.mini ? " mini" : ""}${o.focus ? " f-" + o.focus : ""}"${o.play ? ` data-play="${esc(o.play)}"` : ""}>${band}${cam}${tplAttn(look, o)}${hook}${tplCap(look, {...o, group})}${o.edit ? `<div class="tp9-guide" hidden></div>` : ""}</div>`;
 }
 // One clock for every preview on the page: the words move on every TPL_STEP seconds, and the sample videos are
 // kept at the same point, so a page of styles plays as one.
@@ -6340,7 +6360,7 @@ function tplHover(btn) {
   let pop = $("#tpcpop");
   if (!pop) { pop = document.createElement("div"); pop.id = "tpcpop"; pop.className = "tpc-pop"; document.body.append(pop); }
   const t = tplOf($("#" + btn.dataset.for)?.value); if (!t) return;
-  pop.innerHTML = `${tplPrev(t.look, {play: "chip", video: true})}<span><b>${esc(t.name)}</b>Click to change</span>`;
+  pop.innerHTML = `${tplPrev(t.look, {play: "chip", video: true, attn: false})}<span><b>${esc(t.name)}</b>Click to change</span>`;
   const r = btn.getBoundingClientRect(), w = 200, h = w * 16 / 9 + 40;
   const up = r.top > h + 16;
   pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
@@ -6365,7 +6385,7 @@ function tplPickDlg(id, made) {
       <button type="button" class="btn sm ghost" data-act="tplvideo">${ic("film")}Preview video</button>
       <button type="button" class="btn sm ghost" data-act="gotpls">${ic("sliders")}Edit styles</button><button class="btn icon ghost sm" value="x" aria-label="Close">${ic("x")}</button></div>
     <div class="tpd-grid">${made ? card("", `<span class="tpd-same">${ic("film")}Keep the look it was made with</span>`, "As it was made") : ""}
-      ${tplAll().map(t => card(t.id, tplPrev(t.look, {play: t.id, video: true}), t.name, t.id === S.tpl.default ? "Default" : t.builtin ? "" : "Yours")).join("")}</div>
+      ${tplAll().map(t => card(t.id, tplPrev(t.look, {play: t.id, video: true, attn: false}), t.name, t.id === S.tpl.default ? "Default" : t.builtin ? "" : "Yours")).join("")}</div>
     <div class="tpd-foot"><button class="btn ghost" value="x">Cancel</button><button class="btn primary" value="ok">${ic("check")}Select</button></div></form>`;
   const filter = k => { S.tpdF = k; $$(".tpd-f button", d).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === k)));
     $$(".tpd-card", d).forEach(c => c.hidden = k !== "all" && c.dataset.kind !== k && c.dataset.kind !== "made"); };
@@ -6411,7 +6431,7 @@ function tplChoose(id, v) {
 }
 function tplCard(t) {
   const def = t.id === S.tpl.default, id = esc(t.id);
-  return `<div class="tpl-card${def ? " def" : ""}"><button type="button" class="tpl-pv" data-act="${t.builtin ? "tplcopy" : "tpledit"}" data-id="${id}" aria-label="${t.builtin ? "Copy and edit" : "Edit"} ${esc(t.name)}">${tplPrev(t.look, {play: t.id, video: true})}</button>
+  return `<div class="tpl-card${def ? " def" : ""}"><button type="button" class="tpl-pv" data-act="${t.builtin ? "tplcopy" : "tpledit"}" data-id="${id}" aria-label="${t.builtin ? "Copy and edit" : "Edit"} ${esc(t.name)}">${tplPrev(t.look, {play: t.id, video: true, attn: false})}</button>
     <div class="tpl-meta"><b title="${esc(t.name)}">${esc(t.name)}</b>${def ? `<span class="tpl-def">${ic("check")}Default</span>` : ""}</div>
     <div class="tpl-acts">${t.builtin ? `<button class="btn sm ghost" data-act="tplcopy" data-id="${id}">${ic("copy")}Copy</button>` : `<button class="btn sm ghost" data-act="tpledit" data-id="${id}">Edit</button>`}
       ${def ? "" : `<button class="btn sm ghost" data-act="tpldef" data-id="${id}">Make default</button>`}
@@ -6503,7 +6523,7 @@ function drawTplEditor(body) {
       <input class="tpe-name" id="tpe_name" maxlength="40" value="${esc(E.name)}" aria-label="Style name" placeholder="Style name">
       <span class="grow"></span><button class="btn ghost" data-act="tplvideo">${ic("film")}Preview video</button><button class="btn primary" data-act="tplsave">${ic("check")}Save changes</button></div>
     <div class="tpe-body"><div class="tpe-l"><div class="tpe-stage" id="tpestage"></div><p class="tpe-hint">Drag the captions or the heading to move them.</p></div>
-      <div class="tpe-r"><div class="seg tpe-tabs" role="tablist">${[["captions", "Captions"], ["heading", "Heading"], ["layout", "Layout"]].map(([k, l]) =>
+      <div class="tpe-r"><div class="seg tpe-tabs" role="tablist">${[["captions", "Captions"], ["heading", "Heading"], ["layout", "Layout"], ["attention", "Attention"]].map(([k, l]) =>
         `<button type="button" role="tab" data-act="tpltab" data-k="${k}" aria-pressed="${E.tab === k}">${l}</button>`).join("")}</div><div id="tpectl"></div></div></div></div>`;
   tplPaint(); tplCtl();
 }
@@ -6512,7 +6532,7 @@ function tplPaint() {
   const focus = E.tab === "heading" ? "hook" : E.tab === "captions" ? "cap" : "video";
   const old = st.querySelector(".tp9"), vid = st.querySelector("video.tpv");
   // the same layout: only the words and the heading change, so the video keeps playing
-  const key = E.look.layout + JSON.stringify([E.look.cam, E.look.cam_style, E.look.cam_src, E.look.game_src]);
+  const key = E.look.layout + JSON.stringify([E.look.cam, E.look.cam_style, E.look.cam_src, E.look.game_src, E.look.attention]);
   if (old && old.dataset.layout === key) {   // (the loop redraws the captions on its next frame)
     const fresh = document.createElement("div"); fresh.innerHTML = tplPrev(E.look, {edit: true, play: "edit", focus});
     const n = fresh.firstElementChild;
@@ -6526,6 +6546,7 @@ function tplPaint() {
 }
 function tplCtl() {
   const E = S.tplEdit, c = E.look.cap, box = $("#tpectl"); if (!box) return;
+  E.look.attention ||= {on: false, green: true, red: true, arrows: false, glow: 55, sensitivity: 50, spotlight: false};
   const tile = (path, v, inner, on, title = "") => `<button type="button" class="tpe-opt${on ? " on" : ""}" data-tf="${path}" data-v="${esc(v)}" aria-pressed="${on}"${title ? ` title="${esc(title)}"` : ""}>${inner}</button>`;
   const colors = (path, label) => { const cur = path.split(".").reduce((o, k) => o[k], E.look);
     return `<div class="tpe-row"><span>${label}</span><div class="tpe-sw">${TPL_COLORS.map(x => `<button type="button" class="swc${x === cur ? " on" : ""}" style="background:#${x}" data-tf="${path}" data-v="${x}" aria-label="#${x}"></button>`).join("")}
@@ -6569,6 +6590,23 @@ function tplCtl() {
         ${range("hook.outline", "Outline", 0, 14, h.outline ?? (h.bg ? 0 : 6), v => v ? v : "None")}</div>
       <div class="tpe-sec"><h4>Size and letters</h4>${range("hook.size", "Size", 60, 160, h.size || 96, v => v < 85 ? "Small" : v < 115 ? "Medium" : "Large")}${toggle("hook.upper", "Capital letters", !!h.upper)}</div>
       <div class="tpe-sec"><h4>Place</h4>${place("hook.y", h.y)}</div>` : ""}`;
+  } else if (E.tab === "attention") {
+    const a = E.look.attention;
+    const how = (path, label, min, max, val, fmt) => range("attention." + path, label, min, max, val, fmt);
+    const off = !a.on;
+    box.innerHTML = `<div class="tpe-sec"><h4>Smart Attention</h4>
+      ${toggle("attention.on", "Find what matters and mark it", a.on)}
+      <p class="tpe-note">${off ? "Off: every clip looks exactly as it does today. Turn it on to mark the important subject in green, and danger or conflict in red." : "Green marks the important subject or action. Red is only for danger, threats or conflict, and only when the words and the picture agree. Nothing is marked when the guess is weak."}</p>
+      ${off ? "" : `<div class="tpe-sec"><h4>What to mark</h4>
+        ${toggle("attention.green", "Green highlights", a.green)}
+        ${toggle("attention.red", "Red highlights", a.red)}
+        ${toggle("attention.arrows", "Animated arrows", a.arrows)}
+        ${toggle("attention.spotlight", "Spotlight the subject", a.spotlight)}</div>
+      <div class="tpe-sec"><h4>Strength</h4>
+        ${how("glow", "Glow", 0, 100, a.glow, v => v < 20 ? "None" : v < 60 ? "Soft" : "Strong")}
+        ${how("sensitivity", "Sensitivity", 0, 100, a.sensitivity, v => v < 35 ? "Fewer marks" : v < 70 ? "Balanced" : "More marks")}</div>
+      <div class="tpe-sec"><h4>Preview</h4><p class="tpe-note">The picture on the left shows the effect live. It follows these switches; the actual clip finds its own subjects.</p>
+        <div class="row"><button type="button" class="btn sm ghost" data-act="tplattnpreview">${ic("play")}Replay the preview</button></div></div>`}`;
   } else {
     const lay = Object.entries(S.tpl.layouts || {}).map(([k, l]) => tile("layout", k, `${tplPrev({...E.look, layout: k, cam: k === "podcast" ? null : E.look.cam, hook: {...E.look.hook, show: false}, cap: {...c, y: null}}, {mini: true})}<em>${esc(l)}</em>`, E.look.layout === k)).join("");
     const pod = E.look.layout === "podcast";
@@ -6606,7 +6644,10 @@ document.addEventListener("input", e => {
   if (t.dataset.tr === "cam_style.bw" && (Number(t.value) > 0) !== (S.tplEdit.look.cam_style?.bw > 0)) { tplSet(t.dataset.tr, Number(t.value)); return tplCtl(); }
   if (t.dataset.tr) { tplSet(t.dataset.tr, Number(t.value)); const b = t.nextElementSibling; if (b) b.textContent = t.dataset.tr === "cap.size" ? (t.value < 95 ? "Small" : t.value < 140 ? "Medium" : "Large") : t.dataset.tr === "hook.size" ? (t.value < 85 ? "Small" : t.value < 115 ? "Medium" : "Large")
     : t.dataset.tr === "cam_style.r" ? (Number(t.value) >= 50 ? "Round" : Number(t.value) ? t.value + "%" : "None")
-    : t.dataset.tr === "cam_style.bw" ? (Number(t.value) ? t.value + " px" : "None") : (Number(t.value) || "None"); }
+    : t.dataset.tr === "cam_style.bw" ? (Number(t.value) ? t.value + " px" : "None")
+    : t.dataset.tr === "attention.glow" ? (t.value < 20 ? "None" : t.value < 60 ? "Soft" : "Strong")
+    : t.dataset.tr === "attention.sensitivity" ? (t.value < 35 ? "Fewer marks" : t.value < 70 ? "Balanced" : "More marks")
+    : (Number(t.value) || "None"); }
   if (t.dataset.tc) { tplSet(t.dataset.tc, t.value.slice(1).toUpperCase()); }
 });
 document.addEventListener("change", e => {
@@ -6732,6 +6773,7 @@ async function tplAct(a, d) {
   if (a === "tplcopy") return tplOpen(tplOf(d.id), true);
   if (a === "tpledit") return tplOpen(tplOf(d.id), false);
   if (a === "tpltab") { S.tplEdit.tab = d.k; $$(".tpe-tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === d.k))); tplPaint(); return tplCtl(); }
+  if (a === "tplattnpreview") { const st = $("#tpestage"); if (st) st.innerHTML = ""; return tplPaint(); }
   if (a === "tplauto") { tplSet(d.k, null); return tplCtl(); }
   if (a === "tplpre") {           // a preset: every option of that part at once; the captions keep their place
     const E = S.tplEdit, i = Number(d.i);
@@ -7034,7 +7076,10 @@ function drawClipDlg(full) {
         <div class="ce3-f"><label>Hashtags</label><input data-tx="hashtags" value="${esc((c.hashtags || []).map(t => "#" + t).join(" "))}" placeholder="#gaming #clips"></div>
         ${["done", "error"].includes(c.status) ? `<div class="ce3-f"><label>Style</label><div class="ce3-tpl">${tplChip("cd_tpl", tplOf(c.template) ? c.template : "", {made: !tplOf(c.template)})}
           <button class="btn sm primary" data-act="cdremake" hidden>${ic("scissors")}Make again</button></div>
-          ${c.soft ? `<p class="hq-note">${ic("warn")}This video is low quality, so the zoomed-in part may look soft.</p>` : ""}</div>` : ""}
+          ${c.soft ? `<p class="hq-note">${ic("warn")}This video is low quality, so the zoomed-in part may look soft.</p>` : ""}</div>
+          <div class="ce3-f"><label>Attention</label><div class="seg">${[["style", "Style"], ["on", "On"], ["off", "Off"]].map(([k, l]) =>
+            `<button type="button" data-act="cdattn" data-k="${k}" aria-pressed="${cdAttn(c) === k}">${l}</button>`).join("")}</div>
+            <p class="help" style="margin:6px 0 0">Green marks what matters. Red is only for danger or conflict. This clip only; the style keeps its own setting.</p></div>` : ""}
         <div class="ce3-line"></div>
         <div id="dposts"></div>
         ${c.status !== "done" ? `<p class="ce2-note">${c.status === "error" ? "This clip couldn't be made, so it can't be posted." : "It can be posted once it's made."}</p>` : postSoon() ? `<div class="soonwrap">${soonBox()}<div class="row" style="margin-top:10px">${share}</div></div>` : accs.length ? (accs.every(gone) ? `<p class="ce2-note">It's going to every account you have.</p>` : `
@@ -7054,6 +7099,10 @@ function drawClipDlg(full) {
 // The clip as it will look with the changes, drawn over its own cover frame: the video band where the layout puts it,
 // the big text, the captions in their style, and the campaign's logo. Same geometry the server draws with.
 function cdVal(c, k) { return D.draft[k] ?? c[k]; }
+function cdAttn(c) {
+  if (c.attention_override) return c.look?.attention?.on ? "on" : "off";
+  return "style";
+}
 function cdPaint() {
   const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid); if (!c || !$("#cdprev")) return;
   const cr = S.creators.find(x => x.id === j.creator), e = campOf(j), m = `/media/${j.id}/`;
@@ -7690,6 +7739,12 @@ document.addEventListener("click", async e => {
     if (a.startsWith("tpl") || a === "gotpls" || a === "cbopts" || a === "cbsave") return tplAct(a, d);
     if (a === "cdremake") { const v = $("#cd_tpl")?.value; if (!v) return;
       await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, {template: v}); toast("Making it again in this style. Posts wait for the new version.", "ok"); await tick(); return drawClipDlg(true); }
+    if (a === "cdattn") {
+      const att = d.k === "style" ? null : {on: d.k === "on"};
+      await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, {attention: att});
+      toast(d.k === "style" ? "Using the style's attention setting. Posts wait for the new version." : `Attention ${d.k} for this clip. Posts wait for the new version.`, "ok");
+      await tick(); return drawClipDlg(true);
+    }
     if (a === "settab") { e.preventDefault(); if (S.tplEdit?.dirty && !await ask("Leave without saving?", "Your changes to this style are lost.", "Leave", true)) return;
       S.tplEdit = null; S.stab = d.k; remember("settings", d.k); return drawSettings(); }
     if (a === "updseen") { try { localStorage.setItem("aisha_updated_seen", S.status.updated?.version || ""); } catch {} return drawShell(); }

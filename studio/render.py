@@ -6,7 +6,7 @@ import tempfile
 import traceback
 from pathlib import Path
 
-from . import config, roman, split, templates
+from . import attention, config, roman, split, templates
 from .media import NO_WINDOW, run
 
 W, H = config.OUT_W, config.OUT_H
@@ -724,6 +724,40 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
         hook_y = int(H * look["hook"]["y"] / 100)
     info = {"emoji": []}
     show_caps = look["cap"]["show"] and clip.get("captions", True) is not False     # the style, and the captions switch
+    # Smart Attention: drawn under the captions, never over them. It is optional and fails closed: a missing OpenCV,
+    # a broken clip decode or a plan error leaves the clip exactly as it would have been.
+    attn = ""
+    if (look.get("attention") or {}).get("on"):
+        try:
+            avoid = []
+            if show_caps:
+                size = int(look["cap"]["size"])
+                bands = [(a, b, y) for a, b, y in (places or [])] or [(0, 0, cap_y)]
+                for _a, _b, y in bands:
+                    avoid.append((0, y - size * 0.9, W, size * 1.8))
+            if look["hook"]["show"]:
+                avoid.append((0, hook_y - 90, W, 200))
+            if cam:
+                avoid.append((cam["bx"], cam["by"], cam["bw"], cam["bh"]))
+            if layout == "gameplay" and face and len(face) == 4 and face[2] > 8:
+                pip_h = max(2, int(round(PIP_W * face[3] / face[2])))
+                avoid.append((W - PIP_W - PIP_MARGIN, PIP_MARGIN, PIP_W, pip_h))
+            logo = extras.get("logo")
+            if logo and Path(logo.get("path", "")).is_file():
+                if logo.get("pos") == "full":
+                    avoid.append((0, 0, W, H))
+                else:
+                    bw, bh = LOGO_BOX.get(logo.get("size"), LOGO_BOX["m"])
+                    p = logo.get("pos", "tl")
+                    lx = 44 if p[1] == "l" else W - bw - 44 if p[1] == "r" else (W - bw) / 2
+                    ly = 56 if p[0] == "t" else H - bh - 300
+                    avoid.append((lx, ly, bw, bh))
+            geom = {"layout": layout, "fg_h": fg_h, "src_w": seen_w, "src_h": seen_h, "cam": cam, "face": face,
+                    "podcast": podcast, "avoid": avoid}
+            _plan, attn = attention.make(src, start, end, seen_w, seen_h, crop, look, words or [], geom)
+        except Exception:  # noqa: BLE001 - an optional effect must never stop the clip
+            traceback.print_exc()
+            attn = ""
     ass = build_ass(words if show_caps else [], start, end, clip.get("hook", ""), look["cap"], clip.get("highlight_words", []),
                     hook_y, cap_y, note=extras.get("note", ""), info=info, show_hook=look["hook"]["show"],
                     hook_look=look["hook"], script=clip.get("script") or "", places=places)
@@ -736,14 +770,14 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
         # The title and description are also written into the file itself, for any place that reads them from it.
         meta = {"title": clip.get("title") or "", "description": clip.get("description") or "", "comment": clip.get("description") or ""}
         got = _render_in(work, src, out_dir, name, start, end, layout, fg_h, ass, look, cam, crop, face, info, extras, meta,
-                         picture=split.graph(podcast, crop) if podcast else "")
+                         picture=split.graph(podcast, crop) if podcast else "", attn=attn)
         return dict(got, layout=layout)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
 
 def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layout, fg_h, ass: str, look, cam, crop, face,
-               info, extras, meta, picture="") -> dict:
+               info, extras, meta, picture="", attn="") -> dict:
     global _qsv_ok
     (work / f"{name}.ass").write_text(ass, encoding="utf-8")
     (work / "f").mkdir()
@@ -761,7 +795,11 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
         fc = cam_filter(cam, layout, fg_h, crop, frame)
     else:
         fc = _filter(layout, fg_h, face).replace("[0:v]", "[0:v]" + crop, 1)
-    fc += f"[v0]ass=filename={name}.ass:fontsdir=f[v1]"
+    if attn:                                              # Smart Attention, under the captions
+        (work / f"{name}.attention.ass").write_text(attn, encoding="utf-8")
+        fc += f"[v0]ass=filename={name}.attention.ass:fontsdir=f[vA];[vA]ass=filename={name}.ass:fontsdir=f[v1]"
+    else:
+        fc += f"[v0]ass=filename={name}.ass:fontsdir=f[v1]"
     logo = extras.get("logo")
     if logo and Path(logo.get("path", "")).is_file():
         args, scale, at = _logo(logo, n)
