@@ -311,6 +311,35 @@ label.ck input{accent-color:var(--brand);margin:0}
 .chan-lib,.chan-ai{font-size:12px;color:var(--faint)}
 .chan-ai{margin-left:auto}
 .chan-intro .card-head{margin-bottom:16px}
+/* content in a channel, its exact approval, and the publishing safety log */
+.chan-lib-block{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.chan-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--muted)}
+.chan-item-main{flex:1;min-width:180px}
+.chan-item-main b{display:block;font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chan-item-main small{display:block;font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chan-item-main .chan-stale{color:var(--brand-deep);white-space:normal}
+.chan-item-act{display:flex;gap:6px;flex:none}
+.chan-empty{font-size:12.5px;color:var(--faint);margin:0}
+.safety{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.safety-state{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--muted)}
+.safety-state .safety-dot{width:8px;height:8px;border-radius:50%;background:var(--good);flex:none}
+.safety-state.bad .safety-dot{background:var(--bad)}
+.safety-state>div{flex:1;min-width:180px}
+.safety-state b{display:block;font-size:13px;color:var(--brand-ink)}
+.safety-state small{display:block;font-size:12px;color:var(--dim)}
+.safety-note{font-size:12.5px;color:var(--brand-deep);background:var(--brand-soft);border-radius:8px;padding:8px 10px;margin:0}
+.safety-logs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.safety-log{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);min-width:0}
+.safety-log summary{cursor:pointer;padding:10px 12px;font-size:12.5px;font-weight:600;color:var(--dim)}
+.safety-log[open] summary{border-bottom:1px solid var(--line)}
+.audit-list{display:flex;flex-direction:column;max-height:260px;overflow:auto;padding:4px}
+.audit-row{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border-radius:8px}
+.audit-row+.audit-row{border-top:1px solid var(--line)}
+.audit-row>div{flex:1;min-width:0}
+.audit-row b{display:block;font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.audit-row small{display:block;font-size:11px;color:var(--faint);overflow:hidden;text-overflow:ellipsis}
+.audit-row time{flex:none;font-size:10.5px;color:var(--faint);white-space:nowrap}
+.audit-empty{padding:10px 12px;font-size:12px;color:var(--faint);margin:0}
 @media (max-width:520px){.chan-grid{grid-template-columns:1fr}}
 
 /* ---------- home hero + composer */
@@ -5389,8 +5418,86 @@ function drawOverview() {
    The five permanent destinations. A streamer is where content comes from; a channel is where it goes. Nothing is
    assigned automatically, and one connected account can publish to only one channel. */
 async function loadChannels() {
-  try { S.channels = await api("/api/channels"); drawChannels(); }
+  try {
+    const [list] = await Promise.all([api("/api/channels"), loadPublishing()]);
+    S.channels = list; drawChannels();
+  }
   catch (err) { const box = $("#chans"); if (box) put(box, `<div class="card"><p class="help">${esc(err.message)}</p><button class="btn sm" data-act="chandl">Try again</button></div>`); }
+}
+// Publishing safety: the server-wide pause, this person's audit, and (for admins) refusals across accounts.
+function loadPublishing() {
+  const p = S.pub ||= {pause: null, audit: [], rejections: [], err: ""};
+  p.err = "";
+  const jobs = [
+    api("/api/publishing/pause").then(x => p.pause = x).catch(e => { p.err = e.message; }),
+    api("/api/publishing/audit?limit=40").then(x => p.audit = x.items || []).catch(() => {}),
+  ];
+  if (S.status.user?.is_admin) jobs.push(api("/api/admin/publishing/rejections?limit=40").then(x => p.rejections = x.items || []).catch(() => {}));
+  else p.rejections = [];
+  return Promise.all(jobs);
+}
+const CHAN_WHY = {post_text_changed: "the post text changed", clip_rerendered: "the video was re-rendered",
+  channel_settings_changed: "the channel settings changed", account_binding_changed: "the accounts changed"};
+const chanWhy = r => CHAN_WHY[r] || (r ? String(r).replace(/_/g, " ") : "something changed");
+function chanClipOf(item) {
+  if (!item || item.kind !== "clip") return null;
+  const id = String(item.id || ""), at = id.indexOf("/");
+  if (at < 1) return null;
+  const j = jobOf(id.slice(0, at)), c = j?.clips?.find(x => x.id === id.slice(at + 1));
+  return c ? {j, c} : null;
+}
+function chanItemName(item) {
+  const hit = chanClipOf(item);
+  if (hit) return hit.c.title || hit.c.hook || "Untitled clip";
+  return `${item?.kind ? item.kind.charAt(0).toUpperCase() + item.kind.slice(1) : "Content"} ${item?.id || ""}`.trim();
+}
+function chanItemSub(item) {
+  const hit = chanClipOf(item);
+  return hit ? (hit.j.title || hit.j.source?.name || hit.j.id || "") : (item?.id || "");
+}
+function chanState(item) {
+  if (item.stale_at) return ["stale", "Needs re-approval", "warn"];
+  if (item.approved_at) return (item.approvals || []).some(a => a && a.fingerprint)
+    ? ["approved", "Approved", "ok"] : ["stale", "Needs re-approval", "warn"];
+  if (item.revoked_at) return ["revoked", "Revoked", ""];
+  return ["pending", "Not approved", ""];
+}
+function chanAuditRow(r, admin) {
+  const ev = String(r.event || ""), allow = ev === "allow";
+  const label = allow ? "Allowed" : ev === "reject" ? "Blocked" : chanWhy(ev);
+  const bits = [r.code, r.where, r.platform].filter(Boolean).join(" · ");
+  return `<div class="audit-row"><span class="pill ${allow ? "ok" : "bad"}">${esc(label)}</span>
+    <div><b>${esc(r.title || r.job || "Publishing")}</b>
+      <small>${esc([bits, admin && r.user ? "account " + r.user : ""].filter(Boolean).join(" · "))}</small>
+      ${r.detail ? `<small title="${esc(r.detail)}">${esc(r.detail)}</small>` : ""}</div>
+    <time>${esc(r.t ? when(r.t) : "")}</time></div>`;
+}
+function chanAuditList(rows, admin, empty) {
+  if (!rows || !rows.length) return `<p class="audit-empty">${esc(empty)}</p>`;
+  return `<div class="audit-list">${rows.map(r => chanAuditRow(r, admin)).join("")}</div>`;
+}
+function safetyCard() {
+  const p = S.pub || {}, pause = p.pause || {}, admin = !!S.status.user?.is_admin;
+  const libs = (S.channels || []).flatMap(c => c.library || []);
+  const stale = libs.filter(i => chanState(i)[0] === "stale").length, pending = libs.filter(i => chanState(i)[0] === "pending").length;
+  const known = !!pause && typeof pause.paused === "boolean", paused = known && !!pause.paused, open = S.pubOpen || {};
+  const audit = (p.audit || []).slice().reverse().slice(0, 20);
+  const rej = (p.rejections || []).slice(0, 20);
+  return `<div class="card safety">
+    <div class="card-head"><div><h2>Publishing safety</h2><p class="sub">Every send is checked on the server. An approval covers only the exact version you approved.</p></div>
+      <button class="btn sm" data-act="chandl" title="Reload pause, approvals and audit">Reload</button></div>
+    <div class="safety-state ${paused ? "bad" : ""}"><span class="safety-dot"></span><div><b>${known ? (paused ? "Publishing is paused for everyone" : "Publishing is not paused") : "Pause state unavailable"}</b>
+      <small>${known ? (paused ? `${esc(pause.reason || "An administrator paused publishing.")}${pause.by ? ` · ${esc(pause.by)}` : ""}${pause.at ? ` · ${esc(when(pause.at))}` : ""}` : "Approvals can be given, but a paused server sends nothing.") : "The server did not answer. Publishing should be treated as stopped until it does."}</small></div>
+      ${known && admin ? `<button class="btn sm ${paused ? "primary" : "danger"}" data-act="pubpause">${ic(paused ? "play" : "pause")}${paused ? "Resume all publishing" : "Pause all publishing"}</button>`
+        : `<span class="pill">${known ? "Admin only" : "Retry"}</span>`}</div>
+    ${p.err ? `<p class="safety-note">${esc(p.err)}</p>` : ""}
+    ${stale || pending ? `<p class="safety-note">${stale ? `${stale} approval${stale === 1 ? "" : "s"} need${stale === 1 ? "s" : ""} a fresh decision after a change.` : ""}${stale && pending ? " " : ""}${pending ? `${pending} item${pending === 1 ? "" : "s"} not approved yet.` : ""}</p>` : ""}
+    <p class="help" style="margin:0">Posts already being uploaded when a pause starts may finish; new sends stop immediately. Publishing stays disabled for every channel until it is enabled separately.</p>
+    <div class="safety-logs">
+      <details class="safety-log" data-log="audit"${open.audit ? " open" : ""}><summary>Your recent publishing decisions (${audit.length})</summary>${chanAuditList(audit, false, "No publishing decisions recorded yet.")}</details>
+      ${admin ? `<details class="safety-log" data-log="reject"${open.reject ? " open" : ""}><summary>Blocked attempts across all accounts (${rej.length})</summary>${chanAuditList(rej, true, "No blocked publishing attempts recorded.")}</details>` : ""}
+    </div>
+  </div>`;
 }
 const chanPlat = k => (APPS_BAR[k] || [k])[0];
 const chanPlatIcon = k => { const p = APPS_BAR[k]; return p ? `<span class="chan-plogo" style="background:${p[1]}">${p[2]}</span>` : ""; };
@@ -5401,7 +5508,21 @@ function chanWhen(c) {
   return `${day}${times.length ? " · " + times.join(", ") : ""}`;
 }
 function chanCard(c) {
-  const accts = c.accounts || [], lib = c.library || [];
+  const accts = c.accounts || [], lib = c.library || [], approved = lib.filter(i => chanState(i)[0] === "approved").length;
+  const items = lib.length ? lib.map(it => {
+    const [state, label, tone] = chanState(it), n = (it.approvals || []).filter(a => a && a.account).length;
+    const why = it.stale_at ? `<small class="chan-stale">${esc(it.stale_reason ? "Changed: " + chanWhy(it.stale_reason) : "Changed after approval")}${it.stale_at ? " · " + esc(when(it.stale_at)) : ""}</small>`
+      : state === "stale" ? `<small class="chan-stale">This approval predates exact-version checks. Approve it again.</small>` : "";
+    return `<div class="chan-item ${state}">
+      <div class="chan-item-main"><b title="${esc(chanItemName(it))}">${esc(chanItemName(it))}</b><small>${esc(chanItemSub(it))}</small>${why}</div>
+      <span class="pill ${tone}" title="${state === "approved" && n ? `Exact version approved for ${n} account${n === 1 ? "" : "s"}` : ""}">${esc(label)}${state === "approved" && n > 1 ? ` · ${n}` : ""}</span>
+      <div class="chan-item-act">
+        ${state === "approved"
+          ? `<button class="btn sm ghost" data-act="chanrevoke" data-id="${esc(c.id)}" data-k="${esc(it.kind)}" data-i="${esc(it.id)}">Revoke</button>`
+          : `<button class="btn sm" data-act="chanapprove" data-id="${esc(c.id)}" data-k="${esc(it.kind)}" data-i="${esc(it.id)}"${accts.length ? "" : ` disabled title="Bind an account first"`}>${state === "stale" ? "Approve again" : "Approve"}</button>`}
+        <button class="btn sm ghost" data-act="chanremove" data-id="${esc(c.id)}" data-k="${esc(it.kind)}" data-i="${esc(it.id)}" title="Remove from channel">Remove</button>
+      </div></div>`;
+  }).join("") : `<p class="chan-empty">Nothing in this channel yet. Add a finished clip, then approve that exact version.</p>`;
   return `<article class="chan-card">
     <div class="chan-head"><div class="chan-name">${ic("film")}<div><h3>${esc(c.name)}</h3><span class="chan-id">${esc(c.id)}</span></div></div>
       <button class="btn sm" data-act="chanedit" data-id="${esc(c.id)}">${ic("cog")}Edit</button></div>
@@ -5413,7 +5534,10 @@ function chanCard(c) {
       ${accts.length ? accts.map(a => `<div class="chan-acct">${chanPlatIcon(a.platform)}<span><b>${esc(a.name)}</b><small>${esc(chanPlat(a.platform))}</small></span><button class="btn sm ghost" data-act="chanunbind" data-id="${esc(c.id)}" data-aid="${esc(a.account_id)}" title="Unbind ${esc(a.name)}" aria-label="Unbind ${esc(a.name)}">${ic("x")}</button></div>`).join("")
         : `<p class="chan-none">No account bound. This channel cannot publish yet.</p>`}
       <button class="btn sm" data-act="chanbind" data-id="${esc(c.id)}">${ic("plus")}Bind account</button></div>
-    <div class="chan-foot"><span class="pill ${c.publishing?.enabled ? "warn" : ""}">${c.publishing?.enabled ? "Publishing enabled" : "Publishing disabled"}</span><span class="chan-lib">${lib.length} item${lib.length === 1 ? "" : "s"} in library</span><span class="chan-ai">AI ${c.ai?.enabled ? "on" : "off"} · ${esc(c.ai?.niche || "")}</span></div>
+    <div class="chan-lib-block"><div class="chan-sub">Content and approvals <span class="pill">${lib.length}</span></div>
+      ${items}
+      <button class="btn sm" data-act="chanadd" data-id="${esc(c.id)}">${ic("plus")}Add content</button></div>
+    <div class="chan-foot"><span class="pill ${c.publishing?.enabled ? "warn" : ""}">${c.publishing?.enabled ? "Publishing enabled" : "Publishing disabled"}</span><span class="chan-lib">${approved}/${lib.length} approved</span><span class="chan-ai">AI ${c.ai?.enabled ? "on" : "off"} · ${esc(c.ai?.niche || "")}</span></div>
   </article>`;
 }
 function drawChannels() {
@@ -5421,7 +5545,7 @@ function drawChannels() {
   const list = S.channels || [];
   if (!list.length) { put(box, `<div class="card"><p class="help">Loading channels…</p></div>`); return; }
   const bound = list.reduce((n, c) => n + (c.accounts || []).length, 0);
-  put(box, `<div class="card chan-intro"><div class="card-head"><div><h2>Destination channels</h2><p class="sub">Five permanent destinations. Content stays unassigned until you put it in one, and an account can publish to only one channel.</p></div><span class="pill ${bound ? "ok" : ""}">${bound} account${bound === 1 ? "" : "s"} bound</span></div>
+  put(box, `${safetyCard()}<div class="card chan-intro"><div class="card-head"><div><h2>Destination channels</h2><p class="sub">Five permanent destinations. Content stays unassigned until you put it in one, and an account can publish to only one channel.</p></div><span class="pill ${bound ? "ok" : ""}">${bound} account${bound === 1 ? "" : "s"} bound</span></div>
     <div class="chan-grid">${list.map(chanCard).join("")}</div>
     <p class="help" style="margin:14px 0 0">Content stays unassigned until you put it in a channel. Publishing is off by default for every channel, and an account can be bound to only one channel.</p></div>`);
 }
@@ -5479,6 +5603,49 @@ function chanBindDialog(c) {
     try { const got = await send(`/api/channels/${encodeURIComponent(c.id)}/accounts`, {account_id: $("#ch_acc").value}); S.channels = S.channels.map(x => x.id === got.id ? got : x); drawChannels(); toast("Account bound", "ok"); }
     catch (err) { toast(err.message, "bad"); }
   };
+}
+function chanAddDialog(c) {
+  const used = new Set((S.channels || []).flatMap(x => (x.library || []).map(i => `${i.kind}:${i.id}`)));
+  const rows = [];
+  (S.jobs || []).forEach(j => (j.clips || []).forEach(cl => {
+    if (cl.status !== "done") return;
+    const id = `${j.id}/${cl.id}`;
+    rows.push({id, title: cl.title || cl.hook || "Untitled clip", job: j.title || j.source?.name || j.id,
+               used: used.has(`clip:${id}`)});
+  }));
+  const free = rows.filter(r => !r.used), dlg = $("#formdlg");
+  dlg.innerHTML = `<form method="dialog" class="dlg" style="width:560px"><h2>Add content to ${esc(c.name)}</h2>
+    <p class="help">Pick a finished clip. Adding it puts it in this channel only; it is not approved or published until you approve that exact version.</p>
+    ${free.length ? `<label class="f">Clip<select id="ch_content">${free.map(r => `<option value="${esc(r.id)}">${esc(r.title)} — ${esc(r.job)}</option>`).join("")}${rows.filter(r => r.used).map(r => `<option value="${esc(r.id)}" disabled>${esc(r.title)} — ${esc(r.job)} (already in a channel)</option>`).join("")}</select></label>`
+      : `<p class="help">No finished clip is waiting. ${rows.length ? "Every finished clip is already in a channel." : "Make a clip first, then come back."}</p>${rows.length ? "" : `<button class="btn" type="button" data-act="changolib">Open All videos</button>`}`}
+    <div class="dlg-foot"><button class="btn" value="no">Cancel</button>${free.length ? `<button class="btn primary" value="yes">Add to ${esc(c.name)}</button>` : ""}</div></form>`;
+  dlg.onclose = async () => {
+    if (dlg.returnValue !== "yes" || !free.length) return;
+    try {
+      const got = await send(`/api/channels/${encodeURIComponent(c.id)}/content`, {kind: "clip", id: $("#ch_content").value});
+      S.channels = S.channels.map(x => x.id === got.channel ? {...x, library: [...(x.library || []), got]} : x);
+      drawChannels(); toast("Added. Approve it when you are ready.", "ok");
+    } catch (err) { toast(err.message, "bad"); }
+  };
+  dlg.returnValue = "no"; dlg.showModal();
+}
+function chanPauseDialog() {
+  const p = S.pub || {}, pause = p.pause || {}, paused = !!pause.paused, dlg = $("#formdlg");
+  dlg.innerHTML = `<form method="dialog" class="dlg"><h2>${paused ? "Resume all publishing?" : "Pause all publishing?"}</h2>
+    <p class="help">${paused ? "This clears the server-wide pause. Approved posts can be sent again." : "This stops every account, channel and entry point on this server. Recording and clipping carry on. A post already being uploaded may still finish."}</p>
+    ${paused ? (pause.reason || pause.by ? `<p class="help">Paused${pause.by ? ` by ${esc(pause.by)}` : ""}${pause.at ? ` on ${esc(when(pause.at))}` : ""}: ${esc(pause.reason || "no reason given")}</p>` : "")
+      : `<label class="f">Reason (shown to everyone)<textarea id="pub_reason" rows="3" maxlength="300" placeholder="Why publishing is paused"></textarea></label>`}
+    <div class="dlg-foot"><button class="btn" value="no">Cancel</button><button class="btn ${paused ? "primary" : "danger"}" value="yes">${paused ? "Resume publishing" : "Pause publishing"}</button></div></form>`;
+  dlg.onclose = async () => {
+    if (dlg.returnValue !== "yes") return;
+    const reason = paused ? "" : ($("#pub_reason")?.value || "");
+    try {
+      const out = await send("/api/publishing/pause", {paused: !paused, reason});
+      S.pub = {...p, pause: out}; drawChannels();
+      toast(out.paused ? "Publishing paused for everyone" : "Publishing resumed", out.paused ? "bad" : "ok");
+    } catch (err) { toast(err.message, "bad"); }
+  };
+  dlg.returnValue = "no"; dlg.showModal();
 }
 
 /* ============================================================ Schedule
@@ -7090,6 +7257,13 @@ document.addEventListener("change", async e => {
   saveCreator(true);
 });
 
+// Keep the publishing logs open across the page's automatic redraws.
+document.addEventListener("toggle", e => {
+  const d = e.target;
+  if (!(d instanceof HTMLElement) || !d.matches?.("details.safety-log")) return;
+  S.pubOpen ||= {}; S.pubOpen[d.dataset.log || ""] = d.open;
+}, true);
+
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act, d = b.dataset;
@@ -7206,6 +7380,56 @@ document.addEventListener("click", async e => {
       try { const got = await api(`/api/channels/${encodeURIComponent(c.id)}/accounts/${encodeURIComponent(d.aid)}`, {method: "DELETE"}); S.channels = S.channels.map(x => x.id === got.id ? got : x); drawChannels(); toast("Account unbound", "ok"); }
       catch (err) { toast(err.message, "bad"); }
       return;
+    }
+    if (a === "chanadd") {
+      const c = (S.channels || []).find(x => x.id === d.id);
+      if (!c) return toast("That channel is not loaded. Try again.", "bad");
+      chanAddDialog(c); return $("#formdlg").showModal();
+    }
+    if (a === "changolib") { const dl = $("#formdlg"); if (dl?.open) dl.close(); return go("library"); }
+    if (a === "chanapprove") {
+      const c = (S.channels || []).find(x => x.id === d.id);
+      const it = (c?.library || []).find(x => x.kind === d.k && x.id === d.i);
+      if (!c || !it) return toast("That content is not loaded. Try again.", "bad");
+      if (!(c.accounts || []).length) return toast("Bind an account to this channel before approving content.", "bad");
+      const again = chanState(it)[0] === "stale" || !!it.revoked_at;
+      const dests = (c.accounts || []).map(a => `${chanPlat(a.platform)} · ${a.name}`).join(", ");
+      if (!await ask(`${again ? "Approve this version again" : "Approve this clip"} for ${c.name}?`,
+        `${chanItemName(it)} · ${chanItemSub(it)}. Goes to: ${dests}. This covers the exact clip text, video and bound accounts. Any change cancels it.`, again ? "Approve again" : "Approve")) return;
+      try {
+        const got = await send(`/api/channels/${encodeURIComponent(c.id)}/content/approve`, {kind: d.k, id: d.i});
+        S.channels = S.channels.map(x => x.id === got.channel ? {...x, library: (x.library || []).map(y => y.kind === got.kind && y.id === got.id ? got : y)} : x);
+        drawChannels(); toast(`Approved for ${c.name}`, "ok");
+      } catch (err) { toast(err.message, "bad"); }
+      return;
+    }
+    if (a === "chanrevoke") {
+      const c = (S.channels || []).find(x => x.id === d.id);
+      const it = (c?.library || []).find(x => x.kind === d.k && x.id === d.i);
+      if (!c || !it) return toast("That content is not loaded. Try again.", "bad");
+      if (!await ask(`Revoke the approval for ${c.name}?`, `${chanItemName(it)} will be refused until it is approved again.`, "Revoke", true)) return;
+      try {
+        const got = await api(`/api/channels/${encodeURIComponent(c.id)}/content/approve`, {method: "DELETE", headers: {"Content-Type": "application/json"}, body: JSON.stringify({kind: d.k, id: d.i})});
+        S.channels = S.channels.map(x => x.id === got.channel ? {...x, library: (x.library || []).map(y => y.kind === got.kind && y.id === got.id ? got : y)} : x);
+        drawChannels(); toast("Approval revoked", "ok");
+      } catch (err) { toast(err.message, "bad"); }
+      return;
+    }
+    if (a === "chanremove") {
+      const c = (S.channels || []).find(x => x.id === d.id);
+      const it = (c?.library || []).find(x => x.kind === d.k && x.id === d.i);
+      if (!c || !it) return toast("That content is not loaded. Try again.", "bad");
+      if (!await ask(`Remove this clip from ${c.name}?`, `${chanItemName(it)} leaves the channel and its approval is discarded.`, "Remove", true)) return;
+      try {
+        await api(`/api/channels/${encodeURIComponent(c.id)}/content`, {method: "DELETE", headers: {"Content-Type": "application/json"}, body: JSON.stringify({kind: d.k, id: d.i})});
+        S.channels = S.channels.map(x => x.id === c.id ? {...x, library: (x.library || []).filter(y => !(y.kind === d.k && y.id === d.i))} : x);
+        drawChannels(); toast("Removed from the channel", "ok");
+      } catch (err) { toast(err.message, "bad"); }
+      return;
+    }
+    if (a === "pubpause") {
+      const dl = $("#formdlg"); if (dl?.open) dl.close();
+      return chanPauseDialog();
     }
     if (a === "newcreator") {
       const dlg = $("#formdlg");
