@@ -63,6 +63,7 @@ def main() -> int:
                 ("ASS subtitle rendering", ["tests/test_render.py"]),
                 ("Smart Attention: what is marked, and that it can never break a clip", ["tests/test_attention.py"]),
                 ("a fresh clone has its fonts, emoji, pictures and face model", ["tests/test_packaging.py"]),
+                ("publish kits: what goes in them, and who may download one", ["tests/test_publish.py"]),
                 ("connecting YouTube, Instagram and TikTok", ["tests/test_connect.py"]),
                 ("the new-version notice", ["tests/test_updates.py"]),
                 ("no limits by default", ["tests/test_limits.py"]),

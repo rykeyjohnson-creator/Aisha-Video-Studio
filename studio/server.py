@@ -28,7 +28,7 @@ from . import campaigns, discover, rising
 from . import account, load, shortcut, updates
 from . import editor as editstudio
 from . import (accounts, ai, alerts, auth, brain, channels, config, creators, ctx, db, jobs, live, media, planner,
-               posting, profiles, publishing, render, safe, templates, transcribe, usage)
+               posting, profiles, publish, publishing, render, safe, templates, transcribe, usage)
 
 from . import tools as _tools  # noqa: E402
 
@@ -1529,6 +1529,28 @@ def clips_zip(ids: str = ""):
     from starlette.background import BackgroundTask
     return FileResponse(f, filename=f"aisha-clips-{len(pairs)}.zip", media_type="application/zip",
                         headers={"Cache-Control": "private, no-store"}, background=BackgroundTask(lambda: f.unlink(missing_ok=True)))
+
+
+@app.get("/api/publish/{jid}")
+def publish_manifest(jid: str):
+    """What a publish kit for this video would contain: the clips and the post text, as plain JSON."""
+    job = _job_or_404(jid)
+    return publish.manifest(job, base_url=config.PUBLIC_URL)
+
+
+@app.get("/api/publish/{jid}/bundle")
+def publish_bundle(jid: str):
+    """The finished clips, covers, captions and post text as one ZIP. This is a download only: nothing is sent."""
+    job = _job_or_404(jid)
+    _throttle("kit:" + ctx.uid(), 10, 600, "Give it a moment: you just downloaded a kit.")
+    try:
+        f = publish.build_bundle(job)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    from starlette.background import BackgroundTask
+    return FileResponse(f, filename=f"aisha-kit-{jid}.zip", media_type="application/zip",
+                        headers={"Cache-Control": "private, no-store"},
+                        background=BackgroundTask(lambda: f.unlink(missing_ok=True)))
 
 
 @app.delete("/api/creators/{cid}")

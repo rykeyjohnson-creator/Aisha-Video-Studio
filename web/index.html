@@ -7079,7 +7079,11 @@ function drawClipDlg(full) {
           ${c.soft ? `<p class="hq-note">${ic("warn")}This video is low quality, so the zoomed-in part may look soft.</p>` : ""}</div>
           <div class="ce3-f"><label>Attention</label><div class="seg">${[["style", "Style"], ["on", "On"], ["off", "Off"]].map(([k, l]) =>
             `<button type="button" data-act="cdattn" data-k="${k}" aria-pressed="${cdAttn(c) === k}">${l}</button>`).join("")}</div>
-            <p class="help" style="margin:6px 0 0">Green marks what matters. Red is only for danger or conflict. This clip only; the style keeps its own setting.</p></div>` : ""}
+            <p class="help" style="margin:6px 0 0">Green marks what matters. Red is only for danger or conflict. This clip only; the style keeps its own setting.</p></div>
+          <div class="ce3-f"><label>Publish kit</label>
+            <div class="row"><a class="btn sm" href="/api/publish/${j.id}/bundle" download>${ic("down")}Download kit</a>
+              <a class="btn sm ghost" href="/api/publish/${j.id}" target="_blank" rel="noopener">${ic("down")}metadata.json</a></div>
+            <p class="help" style="margin:6px 0 0">A ZIP of this video's finished clips, covers, captions and post text. It is a download only: posting still goes through approval.</p></div>` : ""}
         <div class="ce3-line"></div>
         <div id="dposts"></div>
         ${c.status !== "done" ? `<p class="ce2-note">${c.status === "error" ? "This clip couldn't be made, so it can't be posted." : "It can be posted once it's made."}</p>` : postSoon() ? `<div class="soonwrap">${soonBox()}<div class="row" style="margin-top:10px">${share}</div></div>` : accs.length ? (accs.every(gone) ? `<p class="ce2-note">It's going to every account you have.</p>` : `
