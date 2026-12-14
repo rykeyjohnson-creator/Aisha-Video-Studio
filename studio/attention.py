@@ -308,8 +308,8 @@ def _events(tracks, words, cuts, motion_at, a, geom, duration):
         live = []
         for sample in tr["samples"]:
             t = sample[0]
-            if t < 0 or t > duration or sample[5] < MIN_CONF:
-                continue
+            if t < 0 or t > duration or sample[5] < MIN_CONF or t - tr["first"] < MIN_TRACK:
+                continue                     # too unsure, or too new: a subject has to be on screen a moment first
             dest = _map_box(sample[1:5], t, geom)
             if not dest:
                 continue
@@ -357,10 +357,18 @@ def _events(tracks, words, cuts, motion_at, a, geom, duration):
         if same:
             last = max(same, key=lambda x: x["last"])
             if last["colour"] != r["colour"] and r["first"] < last["last"] + COOLDOWN:
-                keep = [p for p in r["parts"] if p["t"] >= last["last"] + COOLDOWN]
-                if len(keep) < 2 or keep[-1]["t"] - keep[0]["t"] < MIN_EVENT:
-                    continue
-                r = {**r, "parts": keep, "first": keep[0]["t"], "last": keep[-1]["t"]}
+                if last["colour"] == "green" and r["colour"] == "red":
+                    # danger takes over at once: cut the green short, and drop it if too little of it is left
+                    keep = [p for p in last["parts"] if p["t"] < r["first"] - 0.02]
+                    if len(keep) < 2 or keep[-1]["t"] - keep[0]["t"] < MIN_EVENT:
+                        rested.remove(last)
+                    else:
+                        last["parts"], last["last"] = keep, keep[-1]["t"]
+                else:                    # cooling from red back to green waits for a rest
+                    keep = [p for p in r["parts"] if p["t"] >= last["last"] + COOLDOWN]
+                    if len(keep) < 2 or keep[-1]["t"] - keep[0]["t"] < MIN_EVENT:
+                        continue
+                    r = {**r, "parts": keep, "first": keep[0]["t"], "last": keep[-1]["t"]}
         rested.append(r)
     out = []
     for r in rested:
@@ -510,7 +518,9 @@ def _scan(cv2, src, start, end, prefilter, aw, ah, fps, src_w, src_h, find):
             prev_tiny = tiny
             n += 1
     finally:
-        frames.close()                  # stops the frame reader now, not whenever the garbage collector gets to it
+        close = getattr(frames, "close", None)
+        if close:                       # stops the frame reader now, not whenever the garbage collector gets to it
+            close()
     return diffs, face_samples, motion_samples
 
 

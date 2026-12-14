@@ -73,7 +73,9 @@ The rules that keep it calm:
 
 - at most **one green and one red** mark at any moment;
 - a mark lasts at least **0.7 s** and at most **7 s**, then rests for at least **1.2 s**;
-- the same subject cannot change colour without that rest, so one spoken word cannot flicker a face green-red-green;
+- one spoken word cannot flicker a face green-red-green: green waits for its rest before it may follow red, while a
+  real danger cue cuts a green mark short and takes over at once (the green is dropped entirely if less than 0.7 s of
+  it would be left);
 - a subject must be seen for **0.55 s** and its detections must be at least **0.5** confident before it can be
   marked;
 - a box is followed by nearest-centre matching with a short hold for a miss (a hand, a turn), and a box that jumps

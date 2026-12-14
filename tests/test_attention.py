@@ -250,6 +250,101 @@ else:
         check("nothing is drawn outside the box", green_pixels(marked, 0, 300) == 0)
         check("a clip without attention has no mark on it", green_pixels(frame_at(out_dir / "plain.mp4")) == 0)
 
+# ---- the scan: reading the clip small and finding the faces -------------------------------------------------
+class _FakeCV:
+    """Just the three OpenCV calls the scanner makes, on numpy. The face finder is replaced below, so this only has to
+    turn a frame grey, shrink it and difference two frames: enough to exercise the cadence, the cuts and the plan."""
+    COLOR_BGR2GRAY, INTER_AREA = 6, 3
+
+    def cvtColor(self, img, code):
+        import numpy as np
+        return img.mean(axis=2).astype(np.uint8)
+
+    def resize(self, img, size, interpolation=None):
+        import numpy as np
+        w, h = size
+        return img[np.linspace(0, img.shape[0] - 1, h).astype(int)][:, np.linspace(0, img.shape[1] - 1, w).astype(int)]
+
+    def absdiff(self, a, b):
+        import numpy as np
+        return np.abs(a.astype(np.int16) - b.astype(np.int16)).astype(np.uint8)
+
+
+class _FakeFace:
+    """A face finder that always finds one big face where the scene says it is."""
+    calls = 0
+
+    def __init__(self, aw, ah):
+        self.aw, self.ah = aw, ah
+
+    def __call__(self, img):
+        _FakeFace.calls += 1
+        return [(150, 60, 180, 180, 0.92)]
+
+
+def scan(frames, secs, words=(), cut_at=None, src_w=1920, src_h=1080):
+    """Run the real scanner and decision engine over prepared frames, with the frame reader and the face finder
+    replaced. Returns (plan, frames read, face looks)."""
+    import numpy as np
+    real = attention.split._read, attention._Face, attention._motion_boxes
+    read = []
+
+    def reader(*_a, **_k):
+        for i, f in enumerate(frames):
+            read.append(i)
+            yield f
+
+    _FakeFace.calls = 0
+    attention.split._read = reader
+    attention._Face = _FakeFace
+    attention._motion_boxes = lambda *a, **k: []
+    try:
+        plan = attention._analyse(_FakeCV(), "/dev/null", 0.0, secs, src_w, src_h, "", ON, list(words),
+                                  {**GEOM, "src_w": src_w, "src_h": src_h})
+    finally:
+        attention.split._read, attention._Face, attention._motion_boxes = real
+    return plan, len(read), _FakeFace.calls
+
+
+def scene(n, aw=480, ah=270, cut_at=None):
+    import numpy as np
+    out = []
+    for i in range(n):
+        f = np.full((ah, aw, 3), 50, np.uint8)
+        f[:, (i * 4) % aw:(i * 4) % aw + 40] = 95          # something moving, so the frames differ a little
+        if cut_at is not None and i >= cut_at:
+            f[:] = 130                                     # a hard cut: the whole picture changes at once
+        out.append(f)
+    return out
+
+
+frames = scene(120)
+said = [{"w": "insane", "s": 0.5, "e": 0.9}, {"w": "watch", "s": 2.4, "e": 2.6}, {"w": "out", "s": 2.6, "e": 2.8}]
+plan, n_read, looks = scan(frames, 4.0, said)
+check("the clip is read once", n_read == 120, str(n_read))
+check("faces are looked for about five times a second", 19 <= looks <= 21, str(looks))
+check("a face that stays put is one subject", plan and len(plan["tracks"]) == 1, str(plan and len(plan["tracks"])))
+check("the plan carries the marks the renderer draws", plan and plan["events"] and
+      all(e["samples"] and all(s[3] >= 40 and s[4] >= 40 and s[1] < config.OUT_W and s[1] + s[3] > 0
+                               and s[2] < config.OUT_H and s[2] + s[4] > 0 for s in e["samples"])
+          for e in plan["events"]), str(plan and plan["events"]))
+check("the plan is written for the clip's own frame rate and length",
+      plan and plan["fps"] == config.OUT_FPS and abs(plan["duration"] - 4.0) < 0.01)
+check("green and red are both used when the words and the face agree",
+      plan and {e["colour"] for e in plan["events"]} == {"green", "red"}, str(plan and [e["colour"] for e in plan["events"]]))
+check("the two marks on one face never overlap",
+      plan and not any(a["from"] < b["to"] and b["from"] < a["to"] for a in plan["events"] for b in plan["events"] if a is not b))
+check("a mark never outlives the clip", plan and all(e["to"] <= 4.05 for e in plan["events"]))
+
+cut_plan, _n, _l = scan(scene(120, cut_at=60), 4.0)
+check("a hard cut is found", cut_plan and any(abs(c - 2.0) < 0.1 for c in cut_plan["cuts"]), str(cut_plan and cut_plan["cuts"]))
+
+empty, n_empty, _l = scan([], 4.0)
+check("a clip that cannot be read makes no plan", empty is None and n_empty == 0)
+
+print("\n" + (f"{len(fails)} failed" if fails else "All Smart Attention checks passed."))
+sys.exit(1 if fails else 0)
+
 shutil.rmtree(os.environ["AISHA_DATA"], ignore_errors=True)
 print("\n" + (f"{len(fails)} failed" if fails else "All Smart Attention checks passed."))
 sys.exit(1 if fails else 0)
