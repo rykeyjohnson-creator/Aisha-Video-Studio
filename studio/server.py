@@ -31,6 +31,7 @@ from . import (accounts, ai, alerts, auth, brain, channels, config, creators, ct
                platforms, posting, profiles, publish, publishing, render, safe, templates, transcribe, usage)
 
 from . import tools as _tools  # noqa: E402
+from .aisha_api import router as aisha_router  # noqa: E402  (token-protected /api/aisha/v1)
 
 
 def _quiet(fn):
@@ -41,6 +42,7 @@ def _quiet(fn):
 
 
 app = FastAPI(title="Aisha Studio", docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(aisha_router)
 WEB = config.ROOT / "web"
 OPEN = ("/api/auth/", "/pub/", "/api/public", "/auth/google/", "/auth/verify", "/brand/", "/assets/", "/webhooks/meta/", "/healthz", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/editmedia/")
 PAGES = {"/": "landing.html", "/login": "auth.html", "/signup": "auth.html", "/reset": "reset.html",
@@ -123,6 +125,7 @@ class Gate:
             return await self.inner(scope, receive, send)
         req = Request(scope)
         path, method = scope["path"], scope["method"]
+        api = path == "/api/aisha/v1" or path.startswith("/api/aisha/v1/")
 
         async def deny(status, msg, redirect=None):
             no_keep = {"Cache-Control": "private, no-store"}      # never kept by a browser or CDN
@@ -130,13 +133,13 @@ class Gate:
             await resp(scope, receive, send)
 
         if method not in ("GET", "HEAD", "OPTIONS"):
-            if not _from_here(req):
+            if not api and not _from_here(req):
                 return await deny(403, "Cross-site requests are not allowed.")
             # Only the upload may be big. Everything else is a small form, and is cut off at 256 KB whatever its
             # headers claim, so nobody can fill the server's memory by posting junk (signed in or not).
             piece = method == "PUT" and path.startswith("/api/upload/")
             cap = ((min(config.MAX_UPLOAD_MB, config.UPLOAD_PART_MB) if piece else config.MAX_UPLOAD_MB) + 8) * 1024 * 1024 \
-                if path == "/api/upload" or piece else 256 * 1024
+                if path in ("/api/upload", "/api/aisha/v1/jobs/upload") or piece else 256 * 1024
             if method == "POST" and path.endswith("/logo") and path.startswith(("/api/my-campaigns/", "/api/creators/")):
                 cap = 26 * 1024 * 1024          # a campaign's logo: a picture, a GIF or a short video (MAX_LOGO_MB)
             try:
@@ -156,7 +159,7 @@ class Gate:
                         raise HTTPException(413, "That request is too large.")
                 return m
 
-        is_open = path in PAGES or any(path.startswith(p) for p in OPEN)
+        is_open = api or path in PAGES or any(path.startswith(p) for p in OPEN)
         admin_area = path == "/admin" or path.startswith(("/admin/", "/api/admin/"))
         if config.ACCOUNTS:
             cookie = req.cookies.get(auth.COOKIE, "")
@@ -167,7 +170,7 @@ class Gate:
             # No sign-in: whoever opens the page is the owner. Because nothing else stands in the way, the page
             # must have been asked for by its real address (a number, "localhost", or the address in settings),
             # so another website cannot reach it through a made-up name that points at this machine.
-            if not _own_address(req.headers.get("host", "")):
+            if not api and not _own_address(req.headers.get("host", "")):
                 return await deny(403, "Open Aisha Studio by its own address.")
             if path == "/" or path == "/reset" or path.startswith("/auth/"):
                 return await deny(303, "", redirect="/app")

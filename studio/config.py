@@ -303,3 +303,25 @@ RELEASE_NOTICE = env("AISHA_RELEASE_NOTICE", "1") == "1"
 # Meta only sends people back to https addresses after they connect Instagram. Leave empty for plain http.
 SSL_CERT = env("AISHA_SSL_CERT", "")
 SSL_KEY = env("AISHA_SSL_KEY", "")
+
+
+# ---------------------------------------------------------------- automation API (see studio/aisha_api.py)
+# The token-protected /api/aisha/v1 surface is off unless a token is set: AISHA_API_TOKEN, or the file
+# data/aisha_token (first line). A token is never generated automatically, so an install that never asked for
+# automation cannot be reached by one.
+def aisha_token() -> str:
+    """The automation API's service token, or "" when the API is off."""
+    def read():
+        direct = (env("AISHA_API_TOKEN") or env("AISHA_TOKEN") or "").strip()
+        if direct:
+            return direct
+        try:
+            return (DATA_DIR / "aisha_token").read_text(encoding="utf-8", errors="ignore").strip().splitlines()[0].strip()
+        except (OSError, IndexError):
+            return ""
+    return _keep("aisha-token", read)
+
+
+def aisha_user() -> str:
+    """The account automation work belongs to, as an account id. With no accounts, the one owner is used."""
+    return (env("AISHA_API_USER") or "").strip()
